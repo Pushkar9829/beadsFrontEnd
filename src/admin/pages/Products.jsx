@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Package, Plus, Star } from 'lucide-react';
+import { Eye, EyeOff, Package, Plus, Star, Upload } from 'lucide-react';
 import { apiSend, useApiList, useApiMutation } from '../lib/query';
 import { useUrlState } from '../lib/urlState';
 import { money, plural } from '../lib/format';
@@ -37,6 +37,8 @@ export default function Products() {
   const [selected, setSelected] = useState(() => new Set());
   const [progress, setProgress] = useState(null); // { done, total }
   const confirm = useConfirm();
+  const fileRef = useRef(null);
+  const [importing, setImporting] = useState(false);
 
   // A selection only applies to the rows on screen: changing page, filter, search or sort clears it, so a
   // bulk action never touches products that are no longer visible.
@@ -99,6 +101,42 @@ export default function Products() {
     bulk.mutate({ action, ids });
   };
 
+  const downloadTemplate = () => {
+    const header = 'name,family,price,stock,sku,category,shortDescription,description,image,colorHex,isActive,featured';
+    const sample = 'Blue Aventurine Bracelet,crystals,1499,12,KS-AVEN-001,bracelets,Calm focus stone,A strung bracelet of blue aventurine.,, #2E6B8A,true,false';
+    const blob = new Blob([`${header}\n${sample}\n`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'kuberstones-products.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importSheet = async (file) => {
+    if (!file) return;
+    setImporting(true);
+    try {
+      const XLSX = await import('xlsx');
+      const book = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheet = book.Sheets[book.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+      if (!rows.length) throw new Error('That sheet has no data rows.');
+      const result = await apiSend('post', '/products/admin/import', { rows });
+      list.refetch?.();
+      const failed = result.failedCount || 0;
+      window.alert(
+        `${result.created || 0} created, ${result.updated || 0} updated${failed ? `, ${failed} skipped` : ''}.` +
+          (failed && result.failed?.[0]?.message ? `\n${result.failed[0].name || 'Row'}: ${result.failed[0].message}` : '')
+      );
+    } catch (err) {
+      window.alert(err.message || 'Could not read that file.');
+    } finally {
+      setImporting(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
   const filtered = state.q || state.status !== 'all' || state.family !== 'all' || state.categoryId || state.stock !== 'all' || state.featured !== 'all';
 
   const columns = [
@@ -152,9 +190,22 @@ export default function Products() {
         title="Products"
         description="Everything sold in the store. Click a product to edit it."
         actions={
-          <Button variant="primary" icon={Plus} onClick={() => navigate('/admin/products/new')}>
-            New product
-          </Button>
+          <>
+            <Button onClick={downloadTemplate}>Excel template</Button>
+            <Button icon={Upload} disabled={importing} onClick={() => fileRef.current?.click()}>
+              {importing ? 'Uploading…' : 'Upload Excel'}
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".xlsx,.xls,.csv"
+              hidden
+              onChange={(event) => importSheet(event.target.files?.[0])}
+            />
+            <Button variant="primary" icon={Plus} onClick={() => navigate('/admin/products/new')}>
+              New product
+            </Button>
+          </>
         }
       />
       <Toolbar

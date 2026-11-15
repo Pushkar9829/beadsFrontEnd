@@ -1758,13 +1758,16 @@
   font-weight: 600;
 }
 .acct-page .kd-title {
-  font-size: 24px;
+  font-family: var(--font-brand);
+  font-size: 30px;
   margin: 8px 0 12px;
 }
 .acct-page .kd-lead {
   max-width: 780px;
   margin: 0 0 24px;
-  font-size: 14px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17px;
+  line-height: 1.7;
 }
 .kd-gold {
   color: #D9AE4F;
@@ -1845,6 +1848,7 @@
 .kd-chart-card {
   display: flex;
   flex-direction: column;
+  min-height: 280px;
 }
 .kd-chart {
   display: block;
@@ -1913,8 +1917,9 @@
   color: #E9A15B;
 }
 .acct-page .kd-report {
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  line-height: 1.75;
 }
 .kd-gems {
   display: grid;
@@ -1925,7 +1930,8 @@
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(217, 174, 79, 0.2);
   border-radius: 6px;
-  padding: 20px;
+  padding: 24px 22px 26px;
+  min-height: 240px;
   display: flex;
   flex-direction: column;
 }
@@ -1940,10 +1946,11 @@
   letter-spacing: normal;
 }
 .acct-page .kd-gem-sub {
-  font-size: 12px;
-  color: #AAA3AF;
-  margin: 0 0 10px;
-  line-height: 1.5;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15.5px;
+  color: #D8D0C4;
+  margin: 0 0 14px;
+  line-height: 1.7;
 }
 .kd-gem-dl {
   display: grid;
@@ -2366,4 +2373,51 @@
 .co-mform .co-btn-line:hover {
   border-color: #D9AE4F;
   background: rgba(217, 174, 79, 0.1);
+}
+
+/* Checkout laid out as two cream cards on a quieter purple, matching the bag. */
+.co-page {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% -8%, rgba(227, 200, 143, 0.16), transparent 70%),
+    linear-gradient(180deg, #2E0052 0%, #250045 100%);
+}
+.co-grid {
+  gap: 32px;
+  align-items: stretch;
+}
+.co-items {
+  background: #F6EEDD;
+  border: 1px solid rgba(176, 138, 62, 0.4);
+  border-radius: 8px;
+  border-top: 1px solid rgba(176, 138, 62, 0.4);
+  padding: 8px 22px;
+  box-shadow: 0 16px 40px rgba(20, 0, 40, 0.28);
+}
+.co-item {
+  border-bottom-color: rgba(120, 90, 40, 0.16);
+}
+.co-item:last-child {
+  border-bottom: 0;
+}
+.co-thumb {
+  background: #EFE3CA;
+  border-color: rgba(120, 90, 40, 0.25);
+  border-radius: 6px;
+}
+.co-page .co-item-name,
+.co-price {
+  color: #2A1608;
+}
+.co-qty,
+.co-eta {
+  color: #6B5440;
+}
+.co-label.is-item {
+  color: #9A7432;
+}
+.acct-page .kd-panel {
+  min-height: 220px;
+}
+.acct-page .kd-h {
+  font-size: 20px;
 }

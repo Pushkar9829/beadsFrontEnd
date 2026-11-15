@@ -118,15 +118,43 @@ function CameraRig({ view }) {
   return null;
 }
 
-export default function BraceletCanvas({ beads, view, metalColor, charmKind, threadColor = '#d8cfc2' }) {
+// Grabs the wrist render as a still once the pose has settled, so Picture is a photo of this strand.
+function PictureShot({ enabled, token, onShot }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    if (!enabled || !onShot) return undefined;
+    let frames = 0;
+    let id = 0;
+    const tick = () => {
+      frames += 1;
+      if (frames < 24) {
+        id = requestAnimationFrame(tick);
+        return;
+      }
+      try {
+        onShot(gl.domElement.toDataURL('image/jpeg', 0.92));
+      } catch {
+        /* a tainted canvas stays on the 3D view */
+      }
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [enabled, token, gl, onShot]);
+  return null;
+}
+
+export default function BraceletCanvas({ beads, view, metalColor, charmKind, threadColor = '#d8cfc2', onShot }) {
   const n = beads.length || 18;
   const beadRadius = Math.min(0.2, Math.max(0.06, ((Math.PI * RING) / n) * 0.97));
-  const wrist = view === 'wrist';
+  const picture = view === 'picture';
+  const wrist = view === 'wrist' || picture;
   const spin = useRef(null);
+  const shotToken = `${beads.map((b) => b.colorHex).join(',')}|${metalColor || ''}|${charmKind || ''}`;
 
   return (
-    <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true }} camera={{ position: VIEWS.front.camera, fov: VIEWS.front.fov }} shadows>
-      <CameraRig view={view} />
+    <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} camera={{ position: VIEWS.front.camera, fov: VIEWS.front.fov }} shadows>
+      <CameraRig view={picture ? 'wrist' : view} />
+      <PictureShot enabled={picture} token={shotToken} onShot={onShot} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[2.5, 4, 3]} intensity={1.4} castShadow />
       <Environment resolution={128}>
@@ -147,6 +175,7 @@ export default function BraceletCanvas({ beads, view, metalColor, charmKind, thr
         makeDefault
         enablePan={false}
         enableZoom={false}
+        enableRotate={!picture}
         autoRotate={!wrist}
         autoRotateSpeed={0.7}
         minPolarAngle={0.35}

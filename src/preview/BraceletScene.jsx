@@ -72,29 +72,32 @@ function RingPlaceholder({ beads }) {
 
 export default function BraceletPreview({ lines, layout, finish, charm, compact }) {
   const [view, setView] = useState('front');
+  const [shot, setShot] = useState('');
   const beads = useMemo(() => beadsForPreview(layout, lines), [layout, lines]);
   const metal = charm ? finish?.metalColor || '#d4af37' : null;
   const charmKind = String(charm?.slug || charm?.name || '').toLowerCase().includes('om') ? 'om' : 'sriyantra';
 
   return (
     <div className="nx-preview">
-      <div className={`nx-stage${compact ? ' is-compact' : ''}`}>
+      <div className={`nx-stage${compact ? ' is-compact' : ''}${view === 'picture' ? ' is-picture' : ''}`}>
         <WebGLGuard fallback={<FallbackStrip beads={beads} />}>
           <Suspense fallback={<RingPlaceholder beads={beads} />}>
-            <BraceletCanvas beads={beads} view={view} metalColor={metal} charmKind={charmKind} />
+            <BraceletCanvas beads={beads} view={view} metalColor={metal} charmKind={charmKind} onShot={setShot} />
           </Suspense>
         </WebGLGuard>
+        {view === 'picture' && shot && <img className="nx-shot" src={shot} alt="Your bracelet on the wrist" />}
         <div className="nx-view-tabs" role="group" aria-label="Preview view">
           {[
             ['front', 'Front'],
             ['wrist', 'On the wrist'],
+            ['picture', 'Picture'],
           ].map(([v, label]) => (
             <button key={v} type="button" onClick={() => setView(v)} className={view === v ? 'is-on' : ''} aria-pressed={view === v}>
               {label}
             </button>
           ))}
         </div>
-        <span className="nx-stage-hint">Drag to turn</span>
+        {view !== 'picture' && <span className="nx-stage-hint">Drag to turn</span>}
       </div>
     </div>
   );

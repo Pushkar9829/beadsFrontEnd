@@ -18,6 +18,52 @@ import AddressBook from '../components/account/AddressBook';
 import MyKundli from '../components/account/MyKundli';
 import { showToast } from '../components/layout/QuickToast';
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function openCertificate(order, user) {
+  const when = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const rows = (order.items || [])
+    .map((item) => {
+      const snap = item.snapshot || {};
+      const name = snap.name || snap.engravingName || snap.intention?.name || 'Item';
+      const qty = item.quantity || 1;
+      const amount = formatInr(item.lineTotal ?? (item.unitPrice || 0) * qty);
+      return `<tr><td>${escapeHtml(name)}</td><td>${qty}</td><td>${escapeHtml(amount)}</td></tr>`;
+    })
+    .join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Certificate ${escapeHtml(order.orderNumber || '')}</title>
+<style>
+  body { margin: 0; background: #F6EEDD; color: #2A1608; font-family: Georgia, 'Times New Roman', serif; }
+  .sheet { max-width: 720px; margin: 32px auto; padding: 48px 44px; border: 2px solid #B08A3E; background: #FBF6EA; }
+  .kicker { letter-spacing: 0.28em; text-transform: uppercase; font-size: 12px; color: #9A7432; font-family: Arial, sans-serif; }
+  h1 { font-weight: 500; font-size: 36px; margin: 10px 0 4px; }
+  p { font-size: 17px; line-height: 1.6; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; font-family: Arial, sans-serif; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 0; border-bottom: 1px solid rgba(120, 90, 40, 0.2); }
+  .total { margin-top: 16px; font-size: 18px; }
+  @media print { body { background: #fff; } .sheet { margin: 0; border-color: #B08A3E; } }
+</style></head><body><div class="sheet">
+  <div class="kicker">Kuberstones</div>
+  <h1>Certificate of purchase</h1>
+  <p>This certifies that <strong>${escapeHtml(user?.name || 'the bearer')}</strong> purchased the pieces listed below from Kuberstones.</p>
+  <p>Order ${escapeHtml(order.orderNumber || '')}${when ? ` · ${escapeHtml(when)}` : ''}</p>
+  <table><thead><tr><th>Piece</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="total">Total ${escapeHtml(formatInr(order.total))}</p>
+  <p>Keep this certificate with the piece. It records the purchase on your Kuberstones account.</p>
+</div></body></html>`;
+  const win = window.open('', '_blank', 'noopener,width=820,height=900');
+  if (!win) return;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
+
 const STATUS_LABEL = {
   pending_payment: 'Awaiting Payment',
   paid: 'Paid',
@@ -289,6 +335,11 @@ export default function AccountPage() {
                       </div>
 
                       <div className="acct-order-acts">
+                        {['paid', 'processing', 'packed', 'shipped', 'delivered'].includes(o.status) && (
+                          <button type="button" className="acct-order-btn" onClick={() => openCertificate(o, user)}>
+                            Certificate
+                          </button>
+                        )}
                         {o.shipment?.trackingUrl && (
                           <a href={o.shipment.trackingUrl} className="acct-order-btn" target="_blank" rel="noreferrer">
                             Track Parcel

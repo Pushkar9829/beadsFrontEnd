@@ -4934,6 +4934,14 @@ a.nx-tile:hover .nx-arrow {
   color: var(--nx-bg);
 }
 
+.nx-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
 .nx-stage-hint {
   position: absolute;
   right: 12px;
