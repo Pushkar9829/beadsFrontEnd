@@ -1051,6 +1051,62 @@
   }
 }
 
+/* Cream bag panel (client choice 2026-11-15), the same cream as the Featured section and the wishlist;
+   the purple page around it stays. Gold accents are darkened so they read on cream. */
+.bag-panel,
+.bag-head {
+  background: linear-gradient(180deg, #F6EEDD 0%, #EFE3CA 100%);
+}
+.bag-panel {
+  border-left-color: rgba(176, 138, 62, 0.45);
+  box-shadow: 0 18px 50px rgba(20, 0, 40, 0.45);
+}
+.bag-head { border-bottom-color: rgba(120, 90, 40, 0.18); }
+.bag-eyebrow,
+.bag-cat,
+.bag-page a.bag-edit { color: #9A7432; }
+.bag-page .bag-title,
+.bag-page .bag-name,
+.bag-page .bag-empty-t,
+.bag-price,
+.bag-stepper span { color: #2A1608; }
+.bag-page .bag-count,
+.bag-page .bag-meta,
+.bag-page .bag-empty-p { color: #6B5440; }
+.bag-page a.bag-close {
+  background: rgba(58, 34, 16, 0.05);
+  border-color: rgba(120, 90, 40, 0.3);
+  color: #5A3D1E;
+}
+.bag-ship {
+  background: rgba(176, 138, 62, 0.12);
+  border-bottom-color: rgba(120, 90, 40, 0.15);
+  color: #7A5A1E;
+}
+.bag-item { border-bottom-color: rgba(120, 90, 40, 0.15); }
+.bag-thumb {
+  background: #EFE3CA;
+  border-color: rgba(120, 90, 40, 0.25);
+}
+.bag-stepper {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(120, 90, 40, 0.3);
+}
+.bag-stepper button { color: #5A3D1E; }
+.bag-page .bag-remove { color: #8A7766; }
+.bag-page .bag-remove:hover { color: #C0392B; }
+.bag-foot {
+  background: #EFE3CA;
+  border-top-color: rgba(120, 90, 40, 0.25);
+}
+.bag-page a.bag-continue {
+  color: #2A1608;
+  border-color: rgba(58, 34, 16, 0.45);
+}
+.bag-page a.bag-continue:hover {
+  background: rgba(58, 34, 16, 0.06);
+}
+
 /* ===== Wishlist (source: WishlistPage.jsx inline styles) ===== */
 .wl-page {
   font-size: 15px;

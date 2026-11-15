@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import api, { mediaUrl } from '../../../api/client';
-import { useCartStore } from '../../../store/cartStore';
+import { useCartStore, useInBag } from '../../../store/cartStore';
 import { useAuthStore } from '../../../store/authStore';
 import { claimIcon } from '../../../lib/claimIcons';
 import { resolveProductRating, formatReviewCount } from '../../../lib/productRating';
@@ -400,6 +400,36 @@ export function ACollection({ copy = {}, tabs = [] }) {
 
 /* ---------------- 5. flash sale ---------------- */
 
+/** Featured card call-to-action (the whole card links to the piece); says so when it is already in the bag. */
+function FeaturedAcquireLabel({ productId }) {
+  const inBag = useInBag(productId);
+  return (
+    <span className={`featured-acquire-btn${inBag > 0 ? ' is-in-bag' : ''}`}>
+      <span>{inBag > 0 ? 'In your bag' : 'Acquire'}</span>
+      <ArrowRight size={13} strokeWidth={2} />
+    </span>
+  );
+}
+
+/** Flash-sale add button; once the piece is in the bag it links to the bag instead. */
+function FlashAddButton({ product, label, onAdd }) {
+  const inBag = useInBag(product._id);
+  if (inBag > 0) {
+    return (
+      <Link to="/cart" className="flash-acquire-btn is-in-bag">
+        <ShoppingBag size={12} />
+        <span>In your bag · View</span>
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={onAdd} className="flash-acquire-btn">
+      <ShoppingBag size={12} />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 export function AFlash({ sale, products = [], copy = {} }) {
   const addProduct = useCartStore((s) => s.addProduct);
   const t = useCountdown(sale?.endsAt);
@@ -467,10 +497,7 @@ export function AFlash({ sale, products = [], copy = {} }) {
                           <span className="flash-price">{formatInr(p.price)}</span>
                           {off > 0 && <span className="flash-original-price">{formatInr(was)}</span>}
                         </div>
-                        <button type="button" onClick={() => addProduct(p, 1)} className="flash-acquire-btn">
-                          <ShoppingBag size={12} />
-                          <span>{copy.addLabel || 'Acquire'}</span>
-                        </button>
+                        <FlashAddButton product={p} label={copy.addLabel || 'Acquire'} onAdd={() => addProduct(p, 1)} />
                       </div>
                     </div>
                   </div>
@@ -1220,10 +1247,7 @@ export function AFinder({ copy = {}, purposes = [] }) {
                         </div>
                       </div>
                       <div className="featured-bracelet-action">
-                        <span className="featured-acquire-btn">
-                          <span>Acquire</span>
-                          <ArrowRight size={13} strokeWidth={2} />
-                        </span>
+                        <FeaturedAcquireLabel productId={r.product._id} />
                       </div>
                     </Link>
                   )}

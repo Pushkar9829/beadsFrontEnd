@@ -26,6 +26,7 @@ function formOf(settings) {
     parts: { ...settings.parts },
     customerRegenCap: settings.customerRegenCap,
     customerRetryCap: settings.customerRetryCap,
+    customerCooldownHours: settings.customerCooldownHours,
     placesDailyCap: settings.placesDailyCap,
     eligibleFrom: istDate(settings.storedEligibleFrom),
   };
@@ -60,6 +61,7 @@ export default function KundliSettings({ rules, canEdit }) {
       parts: form.parts,
       customerRegenCap: blank(form.customerRegenCap),
       customerRetryCap: blank(form.customerRetryCap),
+      customerCooldownHours: blank(form.customerCooldownHours),
       placesDailyCap: blank(form.placesDailyCap),
     };
     if (!rules.eligibleFromEnv && form.eligibleFrom) body.eligibleFrom = form.eligibleFrom;
@@ -147,9 +149,12 @@ export default function KundliSettings({ rules, canEdit }) {
         </FormSection>
 
         <FormSection title="Customer limits" description="Leave empty to use the default shown.">
-          <FormGrid cols={3}>
-            <Field label="Updates of a ready Kundli" hint="New birth details, once a day">
+          <FormGrid cols={2}>
+            <Field label="Updates of a ready Kundli" hint="Times a customer may enter new birth details">
               <NumberInput min={0} value={form.customerRegenCap} onChange={setCap('customerRegenCap')} placeholder={`Default ${settings.defaults.customerRegenCap}`} disabled={!canEdit} />
+            </Field>
+            <Field label="Hours between changes" hint="Wait before the next change of birth details (0 = no wait)">
+              <NumberInput min={0} max={720} value={form.customerCooldownHours} onChange={setCap('customerCooldownHours')} placeholder={`Default ${settings.defaults.customerCooldownHours ?? 24}`} disabled={!canEdit} />
             </Field>
             <Field label="Retries of a failed Kundli">
               <NumberInput min={0} value={form.customerRetryCap} onChange={setCap('customerRetryCap')} placeholder={`Default ${settings.defaults.customerRetryCap}`} disabled={!canEdit} />

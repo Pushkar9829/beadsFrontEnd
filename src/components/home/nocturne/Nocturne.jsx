@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { mediaUrl } from '../../../api/client';
-import { useCartStore } from '../../../store/cartStore';
+import { useCartStore, useInBag } from '../../../store/cartStore';
 import { useWishlistStore } from '../../../store/wishlistStore';
 import { claimIcon } from '../../../lib/claimIcons';
 import { resolveProductRating, formatReviewCount } from '../../../lib/productRating';
@@ -76,6 +76,7 @@ export function fillFacts(template, vars) {
 
 export function NCard({ product, badge }) {
   const addProduct = useCartStore((s) => s.addProduct);
+  const inBag = useInBag(product._id);
   const wishlisted = useWishlistStore((s) => s.has(product._id));
   const toggleWish = useWishlistStore((s) => s.toggle);
   const { rating, reviewCount } = resolveProductRating(product);
@@ -110,10 +111,17 @@ export function NCard({ product, badge }) {
           <Heart size={16} stroke={wishlisted ? '#E05353' : '#222222'} fill={wishlisted ? '#E05353' : 'none'} strokeWidth={1.8} />
         </button>
         <div className="modern-quick-add">
-          <button type="button" className="modern-quick-add-btn" onClick={() => addProduct(product, 1).then(() => showToast(`Added ${product.name} to your bag`), () => {})}>
-            <ShoppingBag size={13} strokeWidth={1.8} />
-            <span>Quick Add</span>
-          </button>
+          {inBag > 0 ? (
+            <Link to="/cart" className="modern-quick-add-btn is-in-bag">
+              <ShoppingBag size={13} strokeWidth={1.8} />
+              <span>In your bag · View bag</span>
+            </Link>
+          ) : (
+            <button type="button" className="modern-quick-add-btn" onClick={() => addProduct(product, 1).then(() => showToast(`Added ${product.name} to your bag`), () => {})}>
+              <ShoppingBag size={13} strokeWidth={1.8} />
+              <span>Quick Add</span>
+            </button>
+          )}
         </div>
       </div>
       <Link to={`/p/${product.slug}`} className="modern-card-info">

@@ -120,7 +120,7 @@ export default function MyKundli({ shopTo = '/shop' }) {
               : kundli?.status === 'on_hold'
                 ? 'Correct the details if needed. Your place in the queue is kept.'
               : editing
-                ? `Saving new details prepares your Kundli again. Details can be changed once a day${
+                ? `Saving new details prepares your Kundli again. Details can be changed ${kundli?.changeEvery || 'once a day'}${
                     kundli?.regensLeft != null ? `, ${kundli.regensLeft} more time${kundli.regensLeft === 1 ? '' : 's'}` : ''
                   }.`
                 : `Your order ${orderNumber} qualifies for a complimentary Kundli. Enter the birth details and we will prepare it right away.`}
@@ -332,7 +332,7 @@ function KundliReady({ data, onEdit }) {
             Your new birth details are in the queue. The updated Kundli replaces this one shortly, usually within a day.
           </p>
         )}
-        {editableAfter && !pending && <p className="acct-hint">Birth details can be changed once a day: next after {whenLabel(editableAfter)}.</p>}
+        {editableAfter && !pending && <p className="acct-hint">Birth details can be changed {kundli.changeEvery || 'once a day'}: next after {whenLabel(editableAfter)}.</p>}
         {locked && <p className="acct-hint">Your Kundli has been updated the maximum number of times. Contact us if the birth details need another change.</p>}
         {chips.length > 0 && (
           <div className="kd-chips">

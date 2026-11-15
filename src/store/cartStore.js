@@ -135,3 +135,15 @@ export const useCartStore = create(
     { name: 'kuberstones-cart' }
   )
 );
+
+/** How many of this product are in the bag (0 when none). Server items may carry an id string or a populated product. */
+export function useInBag(productId) {
+  return useCartStore((s) => {
+    if (!productId) return 0;
+    const id = String(productId);
+    return s.items.reduce((n, i) => {
+      const pid = i.productId && typeof i.productId === 'object' ? i.productId._id : i.productId;
+      return i.kind === 'product' && String(pid) === id ? n + (Number(i.quantity) || 0) : n;
+    }, 0);
+  });
+}

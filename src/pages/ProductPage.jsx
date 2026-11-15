@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
 import api, { mediaUrl } from '../api/client';
-import { useCartStore } from '../store/cartStore';
+import { useCartStore, useInBag } from '../store/cartStore';
 import { useWishlistStore } from '../store/wishlistStore';
 import { houseMeta } from '../lib/homeContent';
 import { resolveProductRating, formatReviewCount } from '../lib/productRating';
@@ -73,6 +73,7 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState(false);
   const addProduct = useCartStore((s) => s.addProduct);
+  const inBag = useInBag(product?._id);
   const wishlisted = useWishlistStore((s) => (product ? s.has(product._id) : false));
   const toggleWish = useWishlistStore((s) => s.toggle);
 
@@ -226,6 +227,7 @@ export default function ProductPage() {
             ))}
 
             <div className="pd-buy">
+              {inBag === 0 && (
               <div className="pd-stepper" aria-label="Quantity">
                 <button type="button" aria-label="Decrease quantity" disabled={qty <= 1 || soldOut} onClick={() => setQty((q) => Math.max(1, q - 1))}>
                   <Minus size={14} />
@@ -235,10 +237,18 @@ export default function ProductPage() {
                   <Plus size={14} />
                 </button>
               </div>
-              <button type="button" className="btn-gold pd-add" disabled={soldOut} onClick={add}>
-                <ShoppingBag size={16} />
-                <span>{soldOut ? labels.soldOutLabel || 'Sold out' : labels.addLabel || 'Add to bag'}</span>
-              </button>
+              )}
+              {inBag > 0 ? (
+                <Link to="/cart" className="btn-gold pd-add is-in-bag">
+                  <Check size={16} />
+                  <span>In your bag{inBag > 1 ? ` (${inBag})` : ''} · View bag</span>
+                </Link>
+              ) : (
+                <button type="button" className="btn-gold pd-add" disabled={soldOut} onClick={add}>
+                  <ShoppingBag size={16} />
+                  <span>{soldOut ? labels.soldOutLabel || 'Sold out' : labels.addLabel || 'Add to bag'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className={`pd-wish${wishlisted ? ' is-active' : ''}`}
@@ -248,7 +258,7 @@ export default function ProductPage() {
                 <Heart size={18} fill={wishlisted ? '#D9AE4F' : 'none'} />
               </button>
             </div>
-            {added && (
+            {added && inBag === 0 && (
               <p className="pd-note" role="status">
                 <Check size={14} /> Added to bag. <Link to="/cart">View bag →</Link>
               </p>

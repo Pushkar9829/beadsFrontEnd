@@ -115,7 +115,7 @@ export default function Kundli() {
           Qualifies: goods value after discounts of {rules.thresholdLabel} or more (Homepage → Kundali offer amount), confirmed on or after{' '}
           <span className="text-ivory">{dateTime(rules.eligibleFrom)}</span>
           {rules.eligibleFromEnv ? ' (KUNDLI_ELIGIBLE_FROM)' : ' (launch date)'}. Cancelled, returned and refunded orders never count. Customers may change
-          the details of a generated Kundli once a day, {rules.customerRegenCap} times in total, and retry a failed one {rules.customerRetryCap} times; admin
+          the details of a generated Kundli {rules.changeEvery || 'once a day'}, {rules.customerRegenCap} times in total, and retry a failed one {rules.customerRetryCap} times; admin
           Regenerate is not limited.
         </p>
       )}

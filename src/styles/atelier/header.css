@@ -538,12 +538,13 @@
   border-bottom: 1px solid rgba(120, 90, 40, 0.25);
   color: #3A2210;
 }
+/* Notice strip above the menu bar: the home page's purple (homepage-root #3A0062 -> #2E0052) with gold text. */
 .at-header-notice {
-  background: #F6EEDD;
-  border-bottom: 1px solid rgba(120, 90, 40, 0.2);
-  color: #5A3D1E;
+  background: linear-gradient(90deg, #2E0052 0%, #3A0062 50%, #2E0052 100%);
+  border-bottom: 1px solid rgba(217, 174, 79, 0.25);
+  color: #E3C88F;
 }
-.at-header-notice-sep { color: rgba(90, 61, 30, 0.45); }
+.at-header-notice-sep { color: rgba(227, 200, 143, 0.5); }
 .at-header .at-nav-link { color: #3A2210; }
 .at-header .at-nav-item.is-hover .at-nav-link,
 .at-header .at-nav-link:hover,
