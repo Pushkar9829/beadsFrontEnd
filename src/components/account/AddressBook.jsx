@@ -43,11 +43,11 @@ export default function AddressBook() {
       ...emptyAddress(),
       ...row,
       _id: row._id,
-      phone: digitsOnly(row.phone || user?.phone || '', 10),
+      phone: normalizePhone(row.phone || user?.phone || ''),
       pincode: digitsOnly(row.pincode, 6),
     } : emptyAddress({
       isDefault: addresses.length === 0,
-      phone: digitsOnly(user?.phone || '', 10),
+      phone: normalizePhone(user?.phone || ''),
     }));
   }
 
@@ -90,9 +90,9 @@ export default function AddressBook() {
     try {
       const found = await detectCurrentAddress();
       setDraft((current) => ({
-        ...(current || emptyAddress({ phone: user?.phone || '', isDefault: addresses.length === 0 })),
+        ...(current || emptyAddress({ phone: normalizePhone(user?.phone), isDefault: addresses.length === 0 })),
         ...found,
-        phone: current?.phone || user?.phone || '',
+        phone: current?.phone || normalizePhone(user?.phone),
         isDefault: current?.isDefault || addresses.length === 0,
       }));
       setNote(found.needsPincode

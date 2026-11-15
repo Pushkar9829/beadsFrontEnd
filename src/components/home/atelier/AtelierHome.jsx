@@ -38,6 +38,10 @@ import kundaliBanner from '../../../assets/home/kundali-banner.webp';
 import newsletterFallback from '../../../assets/home/newsletter-banner.jpg';
 
 const pad = (n) => String(n).padStart(2, '0');
+const bannerTextColor = (value) => {
+  const s = String(value || '').trim();
+  return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s) ? s : '';
+};
 const clean = (s) => String(s || '').replace(/\s*→\s*$/, '');
 const img = (src, fallback = '') => (src ? mediaUrl(src) : fallback);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -85,6 +89,7 @@ export function AHero({ hero = {}, products = {}, children }) {
   const primary = slide.primaryCta || {};
   const secondary = slide.secondaryCta || {};
   const [head, tail] = splitTitle(slide.title || hero.brandName || 'Kuberstones');
+  const textColor = bannerTextColor(slide.textColor || hero.textColor);
 
   return (
     <section
@@ -115,7 +120,6 @@ export function AHero({ hero = {}, products = {}, children }) {
             <img src={img(s.image, heroFallback)} alt={s.imageAlt || ''} className="hero-bg-img" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'low'} />
           </div>
         ))}
-        <div className="hero-overlay-dark" />
       </div>
 
       {count > 1 && (
@@ -130,7 +134,7 @@ export function AHero({ hero = {}, products = {}, children }) {
       )}
 
       <div className="hero-content container-custom">
-        <div className="hero-editorial-wrap">
+        <div className={`hero-editorial-wrap${textColor ? ' has-text-color' : ''}`} style={textColor ? { '--hero-text': textColor } : undefined}>
           <div className="hero-eyebrow-row">
             <img src={emblem} alt="" className="hero-eyebrow-emblem" />
             {slide.eyebrow && <span className="section-eyebrow hero-eyebrow">{slide.eyebrow}</span>}

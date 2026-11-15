@@ -22,7 +22,7 @@ function emptyDraft(user) {
   return {
     label: 'Home',
     ...base,
-    phone: digitsOnly(base.phone, 10),
+    phone: normalizePhone(base.phone),
     pincode: digitsOnly(base.pincode, 6),
   };
 }
@@ -159,7 +159,7 @@ export default function CheckoutPage() {
         ...checkoutFromAddress({ ...emptyAddress(), ...found, phone: current.phone || user?.phone }, user),
         label: current.label || found.label || 'Home',
         contactName: current.contactName || user?.name || '',
-        phone: digitsOnly(current.phone || user?.phone || found.phone || '', 10),
+        phone: normalizePhone(current.phone || user?.phone || found.phone || ''),
         pincode: digitsOnly(found.pincode || current.pincode, 6),
       }));
       if (found.needsPincode) {

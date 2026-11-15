@@ -5,6 +5,13 @@ import { Heart, Menu, ShoppingBag, User, X } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import emblem from '../../assets/brand/emblem.png';
 
+/** "KUBERSTONES MALL" → "Kuberstones Mall", matching the other menu labels. */
+function menuLabel(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/\b[\p{L}]/gu, (letter) => letter.toUpperCase());
+}
+
 function Count({ n }) {
   if (!n) return null;
   return <span className="at-icon-count">{n > 99 ? '99+' : n}</span>;
@@ -29,6 +36,7 @@ export default function HomeHeaderBar({
   studioModes,
   collections,
   nav,
+  mall,
   notice,
   labels = {},
   mega,
@@ -136,6 +144,13 @@ export default function HomeHeaderBar({
         <div className="at-header-right">
           <nav className="at-nav at-nav-right" aria-label="Secondary">
             <ul className="at-nav-list">
+              {mall && (
+                <li className="at-nav-item">
+                  <NavLink to={mall.to} className="at-nav-link">
+                    <span>{menuLabel(mall.name)}</span>
+                  </NavLink>
+                </li>
+              )}
               <li className={item('collections')} {...hover('collections')}>
                 <NavLink to="/collections" className="at-nav-link">
                   <span>{nav.collections}</span>
@@ -164,11 +179,6 @@ export default function HomeHeaderBar({
               <li className="at-nav-item">
                 <NavLink to="/shop" className="at-nav-link">
                   <span>{nav.shopAll}</span>
-                </NavLink>
-              </li>
-              <li className="at-nav-item">
-                <NavLink to="/journal" className="at-nav-link">
-                  <span>{nav.journal}</span>
                 </NavLink>
               </li>
             </ul>
@@ -274,6 +284,13 @@ export default function HomeHeaderBar({
                 {nav.customize}
               </NavLink>
             </li>
+            {mall && (
+              <li>
+                <NavLink to={mall.to} className="at-mobile-link">
+                  {menuLabel(mall.name)}
+                </NavLink>
+              </li>
+            )}
             <li>
               <NavLink to="/collections" className="at-mobile-link">
                 {nav.collections}
@@ -282,11 +299,6 @@ export default function HomeHeaderBar({
             <li>
               <NavLink to="/shop" className="at-mobile-link">
                 {nav.shopAll}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/journal" className="at-mobile-link">
-                {nav.journal}
               </NavLink>
             </li>
             {staff && (

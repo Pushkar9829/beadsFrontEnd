@@ -30,7 +30,8 @@ export default function CategoryPage() {
         setCategory(c.data.category);
         setProducts(p.data.products || []);
         // Sibling collections in the same house, for "More from this house".
-        const family = c.data.category.family;
+        const stored = c.data.category.family;
+        const family = Array.isArray(stored) ? stored[0] : stored;
         Promise.all([api.get('/categories', { params: { family } }), api.get('/products', { params: { family } })])
           .then(([t, hp]) => {
             if (!alive) return;
@@ -46,8 +47,9 @@ export default function CategoryPage() {
     };
   }, [slug]);
 
-  const house = houseMeta(site, category?.family);
-  const houseImage = house?.image ? mediaUrl(house.image) : HOUSE_IMAGES[category?.family];
+  const familySlug = Array.isArray(category?.family) ? category.family[0] : category?.family;
+  const house = houseMeta(site, familySlug);
+  const houseImage = house?.image ? mediaUrl(house.image) : HOUSE_IMAGES[familySlug];
   const heroImage = category?.image ? mediaUrl(category.image) : products[0]?.images?.[0] ? mediaUrl(products[0].images[0]) : houseImage;
   const crumbs = [{ label: 'Home', to: '/' }, house ? { label: house.name, to: `/${house.slug}` } : { label: 'Shop all', to: '/shop' }, { label: category?.name || 'Collection' }];
 
@@ -97,7 +99,7 @@ export default function CategoryPage() {
        
         image={loading ? houseImage : heroImage}
         crumbs={crumbs}
-        eyebrow={house?.roman ? `House ${house.roman}` : house?.name || category?.family}
+        eyebrow={house?.roman ? `House ${house.roman}` : house?.name || familySlug}
         title={category?.name || ' '}
         body={category?.description}
         meta={loading ? [] : heroMeta(products.length)}

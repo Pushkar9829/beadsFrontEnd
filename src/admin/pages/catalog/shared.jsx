@@ -6,8 +6,21 @@ export const FAMILIES = [
   { value: 'crystals', label: 'Crystals' },
   { value: 'rudraksha', label: 'Rudraksha' },
   { value: 'gemstones', label: 'Gemstones' },
+  { value: 'others', label: 'Others' },
 ];
-export const familyLabel = (v) => FAMILIES.find((f) => f.value === v)?.label || v || '—';
+
+/** A category family may be one slug or a list of slugs. */
+export function familiesOf(value) {
+  const raw = Array.isArray(value) ? value : value ? [value] : [];
+  const allowed = new Set(FAMILIES.map((f) => f.value));
+  return [...new Set(raw.map((v) => String(v)).filter((v) => allowed.has(v)))];
+}
+
+export const familyLabel = (v) => {
+  const list = familiesOf(v);
+  if (!list.length) return v || '—';
+  return list.map((slug) => FAMILIES.find((f) => f.value === slug)?.label || slug).join(', ');
+};
 
 /** Every cache a product write can affect. */
 export const PRODUCT_INVALIDATE = ['/products/admin', '/admin/inventory', '/admin/featured', '/admin/dashboard', '/admin/collections', '/admin/flash-sales', '/admin/offers'];

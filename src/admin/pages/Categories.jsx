@@ -7,6 +7,7 @@ import { plural } from '../lib/format';
 import {
   Badge,
   Button,
+  Checkbox,
   DataTable,
   Drawer,
   EmptyState,
@@ -28,10 +29,12 @@ import {
   useConfirm,
   useForm,
 } from '../ui';
-import { CATEGORY_INVALIDATE, EMPTY_SEO, FAMILIES, SeoFields, familyLabel, refId, slugify } from './catalog/shared';
+import { CATEGORY_INVALIDATE, EMPTY_SEO, FAMILIES, SeoFields, familiesOf, familyLabel, refId, slugify } from './catalog/shared';
 
 const BASE = '/categories/admin';
-const EMPTY = { name: '', slug: '', family: 'crystals', parentId: '', description: '', image: '', sortOrder: 0, isActive: true, seo: EMPTY_SEO };
+const EMPTY = { name: '', slug: '', family: ['crystals'], parentId: '', description: '', image: '', sortOrder: 0, isActive: true, seo: EMPTY_SEO };
+
+const coversFamilies = (category, selected) => selected.every((slug) => familiesOf(category.family).includes(slug));
 
 const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || String(a.name).localeCompare(String(b.name));
 
@@ -89,7 +92,7 @@ export default function Categories() {
     const flat = flattenTree(categories);
     const q = state.q.trim().toLowerCase();
     return flat.filter((c) => {
-      if (state.family !== 'all' && c.family !== state.family) return false;
+      if (state.family !== 'all' && !familiesOf(c.family).includes(state.family)) return false;
       if (state.active !== 'all' && String(c.isActive !== false) !== state.active) return false;
       if (q && !`${c.name} ${c.slug}`.toLowerCase().includes(q)) return false;
       return true;
@@ -159,7 +162,7 @@ export default function Categories() {
         <Menu
           items={[
             { label: 'Edit', icon: Pencil, onClick: () => setEditing(c) },
-            { label: 'Add subcategory', icon: Plus, onClick: () => setEditing({ isNew: true, parentId: String(c._id), family: c.family }) },
+            { label: 'Add subcategory', icon: Plus, onClick: () => setEditing({ isNew: true, parentId: String(c._id), family: familiesOf(c.family) }) },
             { label: 'View on store', icon: ExternalLink, onClick: () => window.open(`/c/${c.slug}`, '_blank', 'noopener') },
             'divider',
             { label: 'Delete', icon: Trash2, tone: 'danger', onClick: () => onDelete(c) },
@@ -231,11 +234,12 @@ function CategoryDrawer({ category, categories, onClose }) {
   const isNew = Boolean(category?.isNew);
   const initial = useMemo(() => {
     if (!category) return EMPTY;
-    if (isNew) return { ...EMPTY, parentId: category.parentId || '', family: category.family || EMPTY.family };
+    const family = familiesOf(category.family);
+    if (isNew) return { ...EMPTY, parentId: category.parentId || '', family: family.length ? family : EMPTY.family };
     return {
       name: category.name || '',
       slug: category.slug || '',
-      family: category.family || 'crystals',
+      family: family.length ? family : EMPTY.family,
       parentId: refId(category.parentId),
       description: category.description || '',
       image: category.image || '',
@@ -248,13 +252,22 @@ function CategoryDrawer({ category, categories, onClose }) {
   const [slugEdited, setSlugEdited] = useState(!isNew);
   const v = form.values;
 
-  // Parent must be in the same family and must not be this category or one of its descendants.
+  const selectedFamilies = familiesOf(v.family);
+  const allFamilies = FAMILIES.every((f) => selectedFamilies.includes(f.value));
+
+  // Parent must include every selected family, and must not be this category or one of its descendants.
   const parentOptions = useMemo(() => {
     const blocked = isNew || !category ? new Set() : new Set([String(category._id), ...descendantsOf(category._id, categories)]);
-    return flattenTree(categories.filter((c) => c.family === v.family))
+    return flattenTree(categories.filter((c) => coversFamilies(c, selectedFamilies)))
       .filter((c) => !blocked.has(String(c._id)))
       .map((c) => ({ value: String(c._id), label: `${'— '.repeat(c.depth)}${c.name}${c.isActive === false ? ' (hidden)' : ''}` }));
-  }, [categories, v.family, category, isNew]);
+  }, [categories, selectedFamilies, category, isNew]);
+
+  const setFamilies = (next) => {
+    const family = familiesOf(next);
+    const parent = categories.find((c) => String(c._id) === v.parentId);
+    form.set(parent && !coversFamilies(parent, family) ? { family, parentId: '' } : { family });
+  };
 
   const save = useApiMutation(
     async (values) => {
@@ -282,6 +295,7 @@ function CategoryDrawer({ category, categories, onClose }) {
     e.preventDefault();
     const errs = {};
     if (!v.name.trim()) errs.name = 'Name is required.';
+    if (!selectedFamilies.length) errs.family = 'Pick at least one family.';
     if (!isNew && !slugify(v.slug)) errs.slug = 'Slug is required.';
     if (Object.keys(errs).length) return form.setErrors(errs);
     save.mutate(v);
@@ -332,25 +346,26 @@ function CategoryDrawer({ category, categories, onClose }) {
               />
             )}
           </Field>
-          <FormGrid>
-            <Field label="Family" required>
-              {({ id }) => (
-                <Select
-                  id={id}
-                  options={FAMILIES}
-                  value={v.family}
-                  onChange={(e) => {
-                    const family = e.target.value;
-                    const parent = categories.find((c) => String(c._id) === v.parentId);
-                    form.set(parent && parent.family !== family ? { family, parentId: '' } : { family });
-                  }}
+          <Field label="Families" required error={form.errors.family} hint="The category is listed in every family you select.">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Checkbox
+                label="All families"
+                checked={allFamilies}
+                onChange={(on) => setFamilies(on ? FAMILIES.map((f) => f.value) : [])}
+              />
+              {FAMILIES.map((f) => (
+                <Checkbox
+                  key={f.value}
+                  label={f.label}
+                  checked={selectedFamilies.includes(f.value)}
+                  onChange={(on) => setFamilies(on ? [...selectedFamilies, f.value] : selectedFamilies.filter((slug) => slug !== f.value))}
                 />
-              )}
-            </Field>
-            <Field label="Parent" hint="Only categories in the same family.">
-              {({ id }) => <Select id={id} placeholder="None (top level)" options={parentOptions} {...form.bind('parentId')} />}
-            </Field>
-          </FormGrid>
+              ))}
+            </div>
+          </Field>
+          <Field label="Parent" hint="Only categories that include every family selected above.">
+            {({ id }) => <Select id={id} placeholder="None (top level)" options={parentOptions} {...form.bind('parentId')} />}
+          </Field>
           <Field label="Description">{({ id }) => <Textarea id={id} rows={4} {...form.bind('description')} />}</Field>
           <FormGrid>
             <Field label="Image">

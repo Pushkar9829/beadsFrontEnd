@@ -79,6 +79,21 @@ export default function OrderDetail() {
   });
   const busy = act.isPending ? act.variables?.key : null;
 
+  // Shipping label PDF from iThink. The tab is opened on click (before the request) so pop-up
+  // blockers allow it; it is pointed at the PDF once iThink returns the link, or closed on error.
+  const label = useApiMutation(({ size }) => apiSend('get', `${base}/label`, undefined, { params: { size } }), {
+    success: 'Label ready — opened in a new tab.',
+    onSuccess: (data, vars) => {
+      if (vars.win && !vars.win.closed) vars.win.location.href = data.url;
+      else window.open(data.url, '_blank', 'noopener');
+    },
+    onError: (_err, vars) => vars?.win?.close(),
+  });
+  const downloadLabel = (size) => {
+    const win = window.open('about:blank', '_blank');
+    label.mutate({ size, win });
+  };
+
   if (query.isLoading) return <DetailSkeleton />;
   if (query.error || !query.data?.order) {
     const notFound = query.error?.status === 404 || (!query.error && !query.data?.order);
@@ -284,12 +299,16 @@ export default function OrderDetail() {
               actions={
                 shipment.waybill ? (
                   <>
+                    <Button size="sm" icon={Printer} loading={label.isPending} disabled={label.isPending} onClick={() => downloadLabel('A4')}>
+                      Label
+                    </Button>
                     <Button size="sm" icon={RefreshCw} loading={busy === 'track'} disabled={Boolean(busy)} onClick={() => run('track', { path: '/track', success: (d) => `Tracking: ${d?.tracking?.forward?.currentStatus || d?.order?.shipment?.lastStatus || 'updated'}.` })}>
                       Refresh tracking
                     </Button>
                     <Menu
                       label="Shipment actions"
                       items={[
+                        { label: 'Label, 4×6 thermal (A6)', icon: Printer, disabled: label.isPending, onClick: () => downloadLabel('A6') },
                         { label: 'Cancel shipment', icon: PackageX, tone: 'danger', disabled: Boolean(busy), onClick: cancelShipment },
                         { label: 'Book again (new waybill)', icon: Truck, disabled: Boolean(busy) || terminal, onClick: () => ship(true) },
                       ]}

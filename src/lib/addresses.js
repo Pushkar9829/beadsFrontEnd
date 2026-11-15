@@ -120,7 +120,7 @@ export function addressReady(row, extra = {}) {
 export function checkoutFromAddress(address, user) {
   return {
     contactName: user?.name || '',
-    phone: address?.phone || user?.phone || '',
+    phone: normalizePhone(address?.phone || user?.phone),
     line1: address?.line1 || '',
     line2: address?.line2 || '',
     city: address?.city || '',

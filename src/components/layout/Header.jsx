@@ -11,6 +11,15 @@ import { isStaff } from '../../lib/staff';
 import useRefreshOnView from '../../hooks/useRefreshOnView';
 import HomeHeaderBar from './HomeHeaderBar';
 
+function findCategory(nodes, match) {
+  for (const node of nodes || []) {
+    if (match(node)) return node;
+    const child = findCategory(node.children, match);
+    if (child) return child;
+  }
+  return null;
+}
+
 const fallbackFamilies = [
   { slug: 'crystals', name: 'Crystals' },
   { slug: 'rudraksha', name: 'Rudraksha' },
@@ -68,6 +77,7 @@ export default function Header() {
   }, []);
 
   const childrenOf = (slug) => tree.find((n) => n.slug === slug)?.children || [];
+  const mall = findCategory(tree, (c) => c.slug === 'kuberstones-mall' || /kuberstones?\s*mall/i.test(c.name || ''));
 
   const openMega = (slug) => {
     clearTimeout(megaTimer.current);
@@ -113,6 +123,7 @@ export default function Header() {
         studioModes={studioModes}
         collections={collections}
         nav={brand.nav}
+        mall={mall ? { name: mall.name, to: `/c/${mall.slug}` } : null}
         notice={notice}
         labels={site.brand || {}}
         mega={mega}

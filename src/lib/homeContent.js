@@ -13,6 +13,7 @@ export const HOME_DEFAULTS = {
     secondaryCta: { label: 'Shop the collection', to: '/shop' },
     hotspot: { productSlug: '', x: 31, y: 45 },
     plaque: '',
+    textColor: '',
     slides: [],
   },
   facts: {

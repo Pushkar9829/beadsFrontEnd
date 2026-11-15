@@ -1,7 +1,7 @@
 // Homepage and site-wide copy blocks of the SiteContent document.
 // Homepage sections follow the v2 home layout order (see docs/home-nocturne-spec.md §1, §4).
 import { cleanPoint, HeroHotspotField } from './HotspotEditor';
-import { area, cta, custom, group, icon, linkPair, links, list, media, note, number, row, select, text, toggle } from './schema';
+import { area, color, cta, custom, group, icon, linkPair, links, list, media, note, number, row, select, text, toggle } from './schema';
 
 const HOUSE_SLUGS = ['crystals', 'rudraksha', 'gemstones'].map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }));
 
@@ -28,6 +28,7 @@ export const HOME_SECTIONS = [
       row([text('eyebrow', 'Eyebrow'), text('brandName', 'Brand name')]),
       text('title', 'Headline', { hint: 'The last word is shown in gold italics.' }),
       area('subtitle', 'Subtitle'),
+      color('textColor', 'Text color'),
       media('image', 'Hero image', { folder: 'banner' }),
       text('imageAlt', 'Image alt text', { hint: 'The alt text of the hero image, for screen readers and search engines.' }),
       text('plaque', 'Specimen plaque', { hint: 'Small line in the hero dock. Empty: the hotspot product name, then the alt text.' }),
@@ -43,6 +44,7 @@ export const HOME_SECTIONS = [
           text('plaque', 'Specimen plaque'),
           row([text('eyebrow', 'Eyebrow'), text('title', 'Headline')]),
           area('subtitle', 'Subtitle', { rows: 2 }),
+          color('textColor', 'Text color'),
           cta('primaryCta', 'Primary button'),
           cta('secondaryCta', 'Secondary button'),
           heroHotspot(),
@@ -58,6 +60,7 @@ export const HOME_SECTIONS = [
             eyebrow: '',
             title: '',
             subtitle: '',
+            textColor: '',
             primaryCta: { label: '', to: '' },
             secondaryCta: { label: '', to: '' },
             hotspot: { productSlug: '', x: 31, y: 45 },
@@ -399,7 +402,8 @@ export const SITE_SECTIONS = [
       note('The logo (crystal emblem and gold wordmark) is part of the site design.'),
       group('Menu labels', [
         row([text('customizeLabel', 'Customization', { placeholder: 'Customization' }), text('collectionsLabel', 'Collections', { placeholder: 'Collections' })]),
-        row([text('shopAllLabel', 'Shop All', { placeholder: 'Shop All' }), text('journalLabel', 'Journal', { placeholder: 'Journal' })]),
+        text('shopAllLabel', 'Shop All', { placeholder: 'Shop All' }),
+        note('Kuberstones Mall sits in the header just before Collections. Rename that category to change the menu text.', { to: '/admin/categories', linkLabel: 'Open categories' }),
         row([text('studioMenuTitle', 'Customization dropdown heading', { placeholder: 'Begin a strand' }), text('allCollectionsLabel', '"All collections" link', { placeholder: 'All collections' })]),
         text('studioMenuAll', 'Customization dropdown link', { placeholder: 'Open the studio' }),
       ]),
