@@ -412,3 +412,50 @@
   background-size: 200% 100%;
   animation: catSkel 1.4s ease-in-out infinite;
 }
+
+/* Cream product page (client request 2026-12-03: "color cream rakhana hai black ko hatke"): the same cream
+   as the Featured section, bag and wishlist; dark brown text and darker gold accents for contrast.
+   The photo frame keeps a soft dark gradient so stone photos still pop. */
+.pd-page {
+  background: linear-gradient(180deg, #F6EEDD 0%, #EFE3CA 100%);
+  color: #2A1608;
+}
+.pd-page .pd-crumbs ol,
+.pd-page .pd-crumbs a { color: #7A6450; }
+.pd-page .pd-crumbs a:hover,
+.pd-page .pd-crumbs [aria-current] { color: #2A1608; }
+.pd-page .pd-hero { border-color: rgba(120, 90, 40, 0.3); box-shadow: 0 18px 40px rgba(58, 34, 16, 0.12); }
+.pd-page .pd-thumb { background: #EFE3CA; border-color: rgba(120, 90, 40, 0.25); }
+.pd-page .pd-thumb.is-active { border-color: #9A7432; }
+.pd-page .pd-tag,
+.pd-page .pd-list-h,
+.pd-page .pd-list li::before,
+.pd-page .pd-note a,
+.pd-page .pd-wish.is-active { color: #9A7432; }
+.pd-page .pd-stars { color: #B8892F; }
+.pd-page .pd-title,
+.pd-page .pd-rating-val,
+.pd-page .pd-price,
+.pd-page .pd-option-label,
+.pd-page .pd-stepper span,
+.pd-page .pd-seal-t { color: #2A1608; }
+.pd-page .pd-rating-dot,
+.pd-page .pd-was { color: #9C8A78; }
+.pd-page .pd-rating-count,
+.pd-page .pd-desc,
+.pd-page .pd-note,
+.pd-page .pd-seal p,
+.pd-page .pd-list li { color: #5A4532; }
+.pd-page .pd-note.is-warn { color: #B4561F; }
+.pd-page .pd-stepper { background: rgba(255, 255, 255, 0.6); border-color: rgba(120, 90, 40, 0.3); }
+.pd-page .pd-stepper button { color: #5A3D1E; }
+.pd-page .pd-wish { background: rgba(255, 255, 255, 0.6); border-color: rgba(120, 90, 40, 0.35); color: #3A2210; }
+.pd-page .pd-seal { background: rgba(255, 255, 255, 0.55); border-color: rgba(120, 90, 40, 0.22); }
+.pd-page .pd-seal a { color: #8A6A2E; }
+.pd-page .pd-list { border-top-color: rgba(120, 90, 40, 0.2); }
+.pd-page .pd-related { border-top-color: rgba(120, 90, 40, 0.22); }
+.pd-page .pd-skel { background: linear-gradient(90deg, #EFE3CA 0%, #F8F1E2 50%, #EFE3CA 100%); background-size: 200% 100%; }
+.pd-page .pd-related-head .section-title { color: #2A1608; }
+.pd-page .pd-related-head .gold-italic { color: #9A7432; }
+.pd-page .pd-option-pills .pill-tab { color: #7A5A1E; border-color: rgba(122, 90, 30, 0.55); background: rgba(255, 255, 255, 0.45); }
+.pd-page .pd-option-pills .pill-tab.active { color: #2A1608; border-color: #9A7432; background: rgba(176, 138, 62, 0.14); }
