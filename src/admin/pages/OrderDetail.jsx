@@ -45,6 +45,7 @@ import {
   useForm,
 } from '../ui';
 import { OrderLine, SummaryRow } from './sales/components';
+import OrderCertificates from './sales/OrderCertificates';
 import { ORDER_INVALIDATE, customerName, lineName, roundMoney, text } from './sales/helpers';
 
 const ADDRESS_EDITABLE = ['pending_payment', 'paid', 'processing', 'packed'];
@@ -364,6 +365,8 @@ export default function OrderDetail() {
               ]}
             />
           </Card>
+
+          <OrderCertificates order={order} />
 
           <Card>
             <CardHeader title="Timeline" description="Status changes, courier updates and internal notes. Customers do not see notes." />

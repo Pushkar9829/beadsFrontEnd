@@ -2421,3 +2421,39 @@
 .acct-page .kd-h {
   font-size: 20px;
 }
+
+/* Crystal certificates uploaded by the admin (Account -> Orders). */
+.acct-order-certs {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(217, 174, 79, 0.28);
+  border-radius: 6px;
+  background: rgba(217, 174, 79, 0.06);
+}
+.acct-order-certs-h {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #D9AE4F;
+  margin-bottom: 6px;
+}
+.acct-order-certs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.acct-page a.acct-order-cert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
+}
+.acct-order-cert small { opacity: 0.7; }
+.acct-order-cert-dl {
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D9AE4F;
+  white-space: nowrap;
+}
+.acct-page a.acct-order-cert:hover .acct-order-cert-dl { text-decoration: underline; }

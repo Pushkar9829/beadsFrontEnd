@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Compass, LogOut, MapPin, Package, Sparkles, User } from 'lucide-react';
-import api from '../api/client';
+import api, { mediaUrl } from '../api/client';
 import { useAuthStore } from '../store/authStore';
 import { useCartStore } from '../store/cartStore';
 import { useWishlistStore } from '../store/wishlistStore';
@@ -319,6 +319,26 @@ export default function AccountPage() {
                       })}
                     </div>
 
+                    {(o.certificates || []).length > 0 && (
+                      <div className="acct-order-certs">
+                        <span className="acct-order-certs-h">Crystal certificates</span>
+                        <ul>
+                          {o.certificates.map((cert) => (
+                            <li key={cert._id}>
+                              <a href={mediaUrl(cert.url)} target="_blank" rel="noreferrer" download className="acct-order-cert">
+                                <span aria-hidden>{cert.fileType === 'image' ? '🖼' : '📄'}</span>
+                                <span>
+                                  {cert.title}
+                                  {cert.itemName ? <small> · {cert.itemName}</small> : null}
+                                </span>
+                                <span className="acct-order-cert-dl">View / download</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
                     <div className="acct-order-foot">
                       <div>
                         <span className="acct-muted-i">Total: </span>
@@ -337,7 +357,7 @@ export default function AccountPage() {
                       <div className="acct-order-acts">
                         {['paid', 'processing', 'packed', 'shipped', 'delivered'].includes(o.status) && (
                           <button type="button" className="acct-order-btn" onClick={() => openCertificate(o, user)}>
-                            Certificate
+                            Purchase receipt
                           </button>
                         )}
                         {o.shipment?.trackingUrl && (
