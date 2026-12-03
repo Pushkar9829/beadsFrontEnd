@@ -5,12 +5,15 @@ import { calibrateLocal, quoteFromBeads, bhagyankFromDate, mulankFromDate, zodia
 import { formatWristChoice, strandBeadCount } from '../lib/format';
 import { studioMode, studioPaths } from '../lib/studioModes';
 import {
+  CREATE_MAX_CRYSTALS,
   crystalLimits,
   isLayerPath,
   qtyOf,
   stepAt,
   stepCountFor,
   stepHint,
+  strandSizes,
+  strandTargetFor,
 } from '../lib/studioFlow';
 import { useContentStore } from './contentStore';
 
@@ -96,6 +99,19 @@ function deriveSelection(state) {
 
   const mode = studioMode(path, state.config);
   const modeLabel = modeLabelOf(path, state.config);
+
+  // Free design: the customer's own crystals, no recommendation behind them.
+  if (path === 'create') {
+    const chosen = (state.recommended || []).filter((bead) => qtyOf(state.quantities, bead._id) > 0).map((bead) => bead.name);
+    if (!chosen.length) return { layer: null, intention: null, calibration: null };
+    const name = 'Your own design';
+    const selections = { create: { beads: chosen } };
+    return {
+      layer: { kind: 'create', key: 'own-design', path: mode.path, modeLabel, name, theme: chosen.join(' · '), rolesById: {}, selections },
+      intention: { name, slug: 'own-design' },
+      calibration: { layerSelections: selections, explanation: `Designed by you: ${chosen.join(', ')}.` },
+    };
+  }
 
   if (path === 'numerology') {
     const mItem = findByNumber(state.layerItems, state.mulankNumber);
@@ -455,6 +471,13 @@ export const useCustomizerStore = create((set, get) => ({
     const id = idOf(beadId);
     if (!id) return;
     const state = get();
+    if (on && state.path === 'create') {
+      const chosen = (state.recommended || []).filter((bead) => qtyOf(state.quantities, bead._id) > 0).length;
+      if (chosen >= CREATE_MAX_CRYSTALS) {
+        set({ stepError: `Pick up to ${CREATE_MAX_CRYSTALS} different crystals for one strand.` });
+        return;
+      }
+    }
     const quantities = { ...state.quantities, [id]: on ? 1 : 0 };
     set({
       quantities,
@@ -466,7 +489,7 @@ export const useCustomizerStore = create((set, get) => ({
   },
 
   applyBeadCount(count) {
-    const n = [16, 18, 22].includes(Number(count)) ? Number(count) : 18;
+    const n = strandSizes(get().path).includes(Number(count)) ? Number(count) : strandTargetFor(get().path, count);
     const { recommended, quantities } = get();
     const selected = (recommended || []).filter((bead) => qtyOf(quantities, bead._id) > 0);
     const ids = (selected.length ? selected : recommended).map((bead) => bead._id);
@@ -929,6 +952,11 @@ export const useCustomizerStore = create((set, get) => ({
       }
       const active = get().path;
 
+      if (active === 'create') {
+        get().startOwnDesign();
+        return;
+      }
+
       if (active === 'purpose') {
         const slug = params.get('purpose');
         if (!slug || get().purpose?.slug === slug) return;
@@ -963,6 +991,25 @@ export const useCustomizerStore = create((set, get) => ({
     } finally {
       set({ urlSyncing: Math.max(0, get().urlSyncing - 1) });
     }
+  },
+
+  // "Create your own bracelet": every active crystal in the catalog, none selected yet.
+  startOwnDesign() {
+    const state = get();
+    if (state.path !== 'create') return;
+    if ((state.recommended || []).length) return;
+    const pool = uniqueById(state.catalogBeads || [])
+      .filter((bead) => bead.isActive !== false)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const quantities = Object.fromEntries(pool.map((bead) => [idOf(bead._id), 0]));
+    set({
+      recommended: pool,
+      quantities,
+      strandCount: strandTargetFor('create', state.strandCount),
+      calibration: null,
+      stepError: pool.length ? '' : 'No crystals are in the atelier yet.',
+      ...deriveSelection({ ...state, recommended: pool, quantities, calibration: null }),
+    });
   },
 
   clearBuild() {

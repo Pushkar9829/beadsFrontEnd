@@ -2,7 +2,7 @@
 // summary bar to reopen it.
 import { useState } from 'react';
 import { useCustomizerStore } from '../../../store/customizerStore';
-import { qtyOf } from '../../../lib/studioFlow';
+import { qtyOf, strandSizeText } from '../../../lib/studioFlow';
 import CrystalModal from '../CrystalModal';
 
 export default function StudioCrystals() {
@@ -11,6 +11,7 @@ export default function StudioCrystals() {
   const strandCount = useCustomizerStore((s) => s.strandCount);
   const layer = useCustomizerStore((s) => s.layer);
   const goNext = useCustomizerStore((s) => s.goNext);
+  const path = useCustomizerStore((s) => s.path);
   const [open, setOpen] = useState(true);
   const picked = recommended.filter((bead) => qtyOf(quantities, bead._id) > 0);
   const total = picked.reduce((sum, bead) => sum + qtyOf(quantities, bead._id), 0);
@@ -23,11 +24,13 @@ export default function StudioCrystals() {
   return (
     <div>
       <div className="sb-ihead">
-        <span className="sb-ihead-p">Select the stones, then set the strand to 16, 18 or 22 beads.</span>
+        <span className="sb-ihead-p">
+          {path === 'create' ? 'Pick any crystals from the atelier' : 'Select the stones'}, then set the strand to {strandSizeText(path)} beads.
+        </span>
       </div>
       <div className="sb-box sb-sum">
         <div>
-          <div className="sb-ck">{layer?.name || 'Crystals'}</div>
+          <div className="sb-ck">{layer?.name || (path === 'create' ? 'Your own design' : 'Crystals')}</div>
           <div className="sb-sum-v">
             {picked.length ? `${picked.length} ${picked.length === 1 ? 'crystal' : 'crystals'} · ${total} of ${strandCount || 18} beads` : 'Choose your crystals'}
           </div>

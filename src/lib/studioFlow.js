@@ -1,4 +1,24 @@
-export const STUDIO_PATHS = ['purpose', 'numerology', 'zodiac', 'planetary', 'profession'];
+export const STUDIO_PATHS = ['create', 'purpose', 'numerology', 'zodiac', 'planetary', 'profession'];
+
+// Strand lengths offered on each path. "Create your own" (free design) offers 18, 20 or 22 beads.
+export function strandSizes(path) {
+  return path === 'create' ? [18, 20, 22] : [16, 18, 22];
+}
+
+export function strandSizeText(path) {
+  const sizes = strandSizes(path);
+  return `${sizes.slice(0, -1).join(', ')} or ${sizes[sizes.length - 1]}`;
+}
+
+// The strand length in use: the chosen one when it is offered on this path, else 18.
+export function strandTargetFor(path, strandCount) {
+  const sizes = strandSizes(path);
+  const n = Number(strandCount);
+  return sizes.includes(n) ? n : sizes.includes(18) ? 18 : sizes[0];
+}
+
+// Free-design path: at most this many different crystals on one strand.
+export const CREATE_MAX_CRYSTALS = 8;
 
 export function qtyOf(quantities, id) {
   if (!quantities || id == null) return 0;
@@ -8,7 +28,7 @@ export function qtyOf(quantities, id) {
 }
 
 export function isLayerPath(path) {
-  return path !== 'purpose' && STUDIO_PATHS.includes(path);
+  return path !== 'purpose' && path !== 'create' && STUDIO_PATHS.includes(path);
 }
 
 export function selectedCrystals(state) {
@@ -19,9 +39,11 @@ export function crystalLimits(state) {
   const pool = (state.recommended || []).length;
   const count = selectedCrystals(state).length;
   const wantedMin = Number(state.config?.crystalMin) || 3;
-  const wantedMax = state.path === 'numerology'
-    ? Number(state.config?.crystalMaxNumerology) || 8
-    : Number(state.config?.crystalMax) || 5;
+  const wantedMax = state.path === 'create'
+    ? CREATE_MAX_CRYSTALS
+    : state.path === 'numerology'
+      ? Number(state.config?.crystalMaxNumerology) || 8
+      : Number(state.config?.crystalMax) || 5;
   const min = Math.max(1, Math.min(wantedMin, pool || wantedMin));
   const max = Math.max(min, wantedMax);
   const ok = count >= min && count <= max;
@@ -138,7 +160,7 @@ export const PURPOSE_FLOW = [
 ];
 
 function strandTarget(state) {
-  return [16, 18, 22].includes(Number(state.strandCount)) ? Number(state.strandCount) : 18;
+  return strandTargetFor(state.path, state.strandCount);
 }
 
 function strandTotal(state) {
@@ -174,7 +196,7 @@ const LAYER_FLOW = [
       if (!selectedCrystals(state).length) return 'Select a crystal to continue.';
       const target = strandTarget(state);
       const total = strandTotal(state);
-      if (total !== target) return `Choose 16, 18, or 22 beads. You have ${total}.`;
+      if (total !== target) return `Choose ${strandSizeText(state.path)} beads. You have ${total}.`;
       return '';
     },
   },
@@ -190,10 +212,33 @@ const LAYER_FLOW = [
   PURPOSE_REVIEW,
 ];
 
+const LAYER_CRYSTALS = LAYER_FLOW.find((entry) => entry.id === 'crystals');
+const LAYER_BEADS = LAYER_FLOW.find((entry) => entry.id === 'beads');
+
+// "Create your own bracelet": every crystal in the catalog, 18/20/22 beads, charm & thread, preview, order.
+const CREATE_FLOW = [
+  {
+    ...LAYER_CRYSTALS,
+    title: 'Choose your crystals',
+    body: 'Every crystal in the atelier. Pick the ones you love, then choose a strand of 18, 20 or 22 beads.',
+    hint: (state) => {
+      const count = selectedCrystals(state).length;
+      if (!count) return 'Select at least one crystal to continue.';
+      if (count > CREATE_MAX_CRYSTALS) return `Keep at most ${CREATE_MAX_CRYSTALS} different crystals.`;
+      return LAYER_CRYSTALS.hint(state);
+    },
+    validate: (state) => selectedCrystals(state).length <= CREATE_MAX_CRYSTALS && LAYER_CRYSTALS.validate(state),
+  },
+  LAYER_BEADS,
+  PURPOSE_CHARM,
+  PURPOSE_REVIEW,
+];
+
 // Every step that appears on any path, once, in first-seen order (the admin edits their copy).
 export const STUDIO_STEPS = [...PURPOSE_FLOW, ...LAYER_FLOW].filter((entry, i, all) => all.findIndex((e) => e.id === entry.id) === i);
 
 export function flowFor(path) {
+  if (path === 'create') return CREATE_FLOW;
   return path === 'purpose' ? PURPOSE_FLOW : LAYER_FLOW;
 }
 

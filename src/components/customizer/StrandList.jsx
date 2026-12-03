@@ -4,6 +4,8 @@
 import { Minus, Plus } from 'lucide-react';
 import { useCustomizerStore } from '../../store/customizerStore';
 import { qtyOf } from '../../lib/studioFlow';
+
+const ALL_SIZES = [16, 18, 20, 22];
 import { formatInr } from '../../lib/format';
 import GemVisual from '../ui/GemVisual';
 
@@ -20,7 +22,7 @@ const PERSONAL = new Set(['number', 'zodiac']);
 export const personalOnly = (b) => (b.roles || []).length > 0 && (b.roles || []).every((r) => PERSONAL.has(r));
 
 export function strandTarget(strandCount) {
-  return [16, 18, 22].includes(Number(strandCount)) ? Number(strandCount) : 18;
+  return ALL_SIZES.includes(Number(strandCount)) ? Number(strandCount) : 18;
 }
 
 // Brings the strand to exactly `target` beads: trims the fullest flexible crystals first,
@@ -56,7 +58,9 @@ export default function StrandList({ title = 'Your strand', rows: rowsProp, busy
   const total = (recommended || []).reduce((sum, bead) => sum + qtyOf(quantities, bead._id), 0);
   const over = Math.max(0, total - target);
   const short = Math.max(0, target - total);
-  const rows = rowsProp || (recommended || []).filter((bead) => qtyOf(quantities, bead._id) > 0 || !personalOnly(bead));
+  const path = useCustomizerStore((s) => s.path);
+  // Free design lists only the crystals the customer picked (the pool is the whole catalog).
+  const rows = rowsProp || (recommended || []).filter((bead) => qtyOf(quantities, bead._id) > 0 || (path !== 'create' && !personalOnly(bead)));
 
   function balance() {
     const next = balancedCounts(recommended || [], quantities, target);

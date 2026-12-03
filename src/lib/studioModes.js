@@ -1,7 +1,23 @@
 const SHARED_STEPS =
   'Then the same four steps for every path: crystals, fit, finish, review.';
 
+// "Create your own bracelet" is always offered (first), even when the admin's saved list of studio
+// modes predates it; the admin can still rename it or switch it off from the studio settings.
+export const CREATE_MODE = {
+  slug: 'create',
+  path: '/customize?path=create',
+  label: 'Create your own bracelet',
+  short: 'Create your own',
+  eyebrow: 'Your design',
+  title: 'Create your own bracelet',
+  body: 'Pick any crystals from the atelier, choose 18, 20 or 22 beads, add a charm and thread, preview it and order.',
+  chooseHint: 'Choose your crystals to continue.',
+  isActive: true,
+  sortOrder: 0,
+};
+
 export const STUDIO_MODES = [
+  CREATE_MODE,
   {
     slug: 'purpose',
     path: '/customize?path=purpose',
@@ -65,7 +81,8 @@ export const STUDIO_MODES = [
 ];
 
 export function resolveStudioModes(config) {
-  const rows = config?.studioModes?.length ? config.studioModes : STUDIO_MODES;
+  const saved = config?.studioModes?.length ? config.studioModes : null;
+  const rows = saved ? (saved.some((m) => m?.slug === 'create') ? saved : [CREATE_MODE, ...saved]) : STUDIO_MODES;
   return rows
     .filter((mode) => mode && mode.slug && mode.isActive !== false)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))

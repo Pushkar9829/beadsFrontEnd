@@ -57,7 +57,8 @@ export default function StudioReview() {
   const labels = useStudioLabels();
   const go = (id) => () => setStep(stepIndexOf(id, path));
   const isPurpose = path === 'purpose';
-  const lines = quote.lines || [];
+  // Only crystals that are on the strand (the free-design pool is the whole catalog).
+  const lines = (quote.lines || []).filter((l) => (Number(l.quantity) || 0) > 0);
 
   let reading = null;
   try {

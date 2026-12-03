@@ -3,12 +3,11 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Minus, Plus, X } from 'lucide-react';
 import { useCustomizerStore, useCustomizerQuote } from '../../store/customizerStore';
-import { qtyOf } from '../../lib/studioFlow';
+import { CREATE_MAX_CRYSTALS, qtyOf, strandSizes } from '../../lib/studioFlow';
 import { formatInr } from '../../lib/format';
 import GemVisual from '../ui/GemVisual';
 import { quoteFromBeads } from '../../lib/calibration';
 
-const BEAD_COUNTS = [16, 18, 22];
 
 function priceOf(beads, quantities, config, finish) {
   return quoteFromBeads(
@@ -61,6 +60,9 @@ export default function CrystalModal({ open, onClose, onComplete }) {
   const config = useCustomizerStore((s) => s.config);
   const finish = useCustomizerStore((s) => s.finish);
   const strandCount = useCustomizerStore((s) => s.strandCount) || 18;
+  const path = useCustomizerStore((s) => s.path);
+  const ownDesign = path === 'create';
+  const BEAD_COUNTS = strandSizes(path);
   const quote = useCustomizerQuote();
   const [view, setView] = useState('pick');
   const [offerIds, setOfferIds] = useState([]);
@@ -125,14 +127,16 @@ export default function CrystalModal({ open, onClose, onComplete }) {
           </button>
           <div className="cmx-eb">{eyebrow}</div>
           <h2 id="cmx-title" className={building ? 'cmx-t-serif' : 'cmx-t'}>
-            {building ? 'Build your bracelet' : cataloging ? 'Add another crystal' : 'Recommended crystals'}
+            {building ? 'Build your bracelet' : cataloging ? 'Add another crystal' : ownDesign ? 'All crystals' : 'Recommended crystals'}
           </h2>
           <p className={building ? 'cmx-sub' : 'cmx-lede'}>
             {building
               ? `Choose ${BEAD_COUNTS.slice(0, -1).join(', ')}, or ${BEAD_COUNTS[BEAD_COUNTS.length - 1]} beads, then set how many of each crystal.`
               : cataloging
                 ? 'Each one joins the strand with a single bead. Adjust the counts afterwards.'
-                : 'These are the traditional stones for your choice. All start on the strand; tap one to leave it out.'}
+                : ownDesign
+                  ? `Every crystal in the atelier. Tap the ones you want on your strand (up to ${CREATE_MAX_CRYSTALS}).`
+                  : 'These are the traditional stones for your choice. All start on the strand; tap one to leave it out.'}
           </p>
           {building && <div className="cmx-rule" />}
         </div>
@@ -165,7 +169,7 @@ export default function CrystalModal({ open, onClose, onComplete }) {
                     >
                       <span className="cmx-ph">
                         <GemVisual color={bead.colorHex} image={bead.image} name={bead.name} className="cmx-img" />
-                        {!on && (
+                        {!on && !ownDesign && (
                           <span className="cmx-removed">
                             <span>Removed</span>
                           </span>
@@ -198,7 +202,7 @@ export default function CrystalModal({ open, onClose, onComplete }) {
 
             <div className="cmx-label-row">
               <span className="cmx-label">
-                <CheckCircle2 size={16} strokeWidth={2.2} /> Select crystals (recommended)
+                <CheckCircle2 size={16} strokeWidth={2.2} /> {ownDesign ? 'Your crystals' : 'Select crystals (recommended)'}
               </span>
               <span className={`cmx-count${over ? ' is-over' : remaining ? '' : ' is-full'}`}>
                 {placed} of {strandCount}
@@ -234,10 +238,17 @@ export default function CrystalModal({ open, onClose, onComplete }) {
               })}
             </div>
 
-            <button type="button" className="cmx-addmore" onClick={openPicker} disabled={!extras.length}>
-              <Plus size={14} strokeWidth={2.5} />
-              <span>{extras.length ? 'Add more crystals' : 'No other crystals'}</span>
-            </button>
+            {ownDesign ? (
+              <button type="button" className="cmx-addmore" onClick={() => setView('pick')}>
+                <Plus size={14} strokeWidth={2.5} />
+                <span>Change crystals</span>
+              </button>
+            ) : (
+              <button type="button" className="cmx-addmore" onClick={openPicker} disabled={!extras.length}>
+                <Plus size={14} strokeWidth={2.5} />
+                <span>{extras.length ? 'Add more crystals' : 'No other crystals'}</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -291,7 +302,7 @@ export default function CrystalModal({ open, onClose, onComplete }) {
           ) : (
             <>
               <span className="cmx-sum">
-                {picked.length} of {recommended.length} selected
+                {ownDesign ? `${picked.length} selected · up to ${CREATE_MAX_CRYSTALS}` : `${picked.length} of ${recommended.length} selected`}
               </span>
               <button type="button" className="cmx-gold" onClick={goBuild} disabled={selecting || picked.length < 1}>
                 {picked.length < 1 ? 'Select a crystal' : 'Next · build the strand'}
