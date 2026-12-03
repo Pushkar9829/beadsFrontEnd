@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, Mail, Phone, ShoppingCart } from 'lucide-react';
+import { BellRing, Mail, MessageCircle, Phone, ShoppingCart } from 'lucide-react';
 import { mediaUrl } from '../../api/client';
 import { apiSend, useApiList, useApiMutation } from '../lib/query';
 import { useUrlState } from '../lib/urlState';
@@ -21,7 +21,33 @@ export default function AbandonedCarts() {
     invalidate: [BASE, '/admin/notifications'],
     success: 'Marked as reminded.',
   });
+  const whatsapp = useApiMutation((id) => apiSend('post', `${BASE}/${id}/whatsapp`), {
+    invalidate: [BASE],
+    success: 'WhatsApp reminder sent.',
+  });
   const open = openId ? list.rows.find((c) => c._id === openId) : null;
+
+  const whatsappButton = (c, size = 'sm') => (
+    <Button
+      size={size}
+      icon={MessageCircle}
+      variant="ghost"
+      loading={whatsapp.isPending && whatsapp.variables === c._id}
+      disabled={whatsapp.isPending}
+      onClick={(e) => {
+        e.stopPropagation();
+        whatsapp.mutate(c._id);
+      }}
+    >
+      Send on WhatsApp
+    </Button>
+  );
+  const waStatus = (c) => {
+    const w = c.whatsapp || {};
+    if (w.followUpAt) return <Badge tone="success">Follow-up {relative(w.followUpAt)}</Badge>;
+    if (w.reminderAt) return <Badge tone="info">Reminded {relative(w.reminderAt)}</Badge>;
+    return <span className="text-xs text-lilac">—</span>;
+  };
 
   const remindButton = (c, size = 'sm') => (
     <Button
@@ -91,14 +117,25 @@ export default function AbandonedCarts() {
       hideBelow: 'md',
       render: (c) => (c.remindedAt ? <Badge tone="success">{relative(c.remindedAt)}</Badge> : <span className="text-xs text-lilac">Not yet</span>),
     },
-    { key: 'actions', header: '', align: 'right', render: (c) => remindButton(c) },
+    { key: 'whatsapp', header: 'WhatsApp', hideBelow: 'md', render: waStatus },
+    {
+      key: 'actions',
+      header: '',
+      align: 'right',
+      render: (c) => (
+        <div className="flex justify-end gap-2">
+          {whatsappButton(c)}
+          {remindButton(c)}
+        </div>
+      ),
+    },
   ];
 
   return (
     <>
       <PageHeader
         title="Abandoned carts"
-        description="Signed-in shoppers who left items in their cart for over an hour. No email or message is sent from here — contact them yourself, then mark the cart as reminded so the team knows."
+        description="Signed-in shoppers who left items in their cart for over an hour. Automatic WhatsApp reminders are set in Settings → WhatsApp; “Send on WhatsApp” sends the cart reminder now. “Mark as reminded” only records a follow-up you did yourself."
         meta={list.pagination.total > 0 && <Badge>{number(list.pagination.total)}</Badge>}
       />
       <DataTable
@@ -118,7 +155,14 @@ export default function AbandonedCarts() {
         onClose={() => setOpenId(null)}
         title={open?.user?.name || open?.user?.email || 'Cart'}
         description={open ? `Last activity ${dateTime(open.updatedAt)}` : undefined}
-        footer={open && remindButton(open, 'md')}
+        footer={
+          open && (
+            <div className="flex flex-wrap justify-end gap-2">
+              {whatsappButton(open, 'md')}
+              {remindButton(open, 'md')}
+            </div>
+          )
+        }
       >
         {open && (
           <div className="space-y-6">

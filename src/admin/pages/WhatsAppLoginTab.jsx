@@ -1,6 +1,7 @@
 import { apiSend, useApiMutation, useApiQuery } from '../lib/query';
 import { dateTime, number, relative } from '../lib/format';
 import { Badge, Card, CardHeader, DataTable, Skeleton, Switch } from '../ui';
+import WhatsAppMessagesCard from './WhatsAppMessagesCard';
 
 const STATUS_TONE = { sent: 'info', delivered: 'success', read: 'success', failed: 'danger', send_failed: 'danger' };
 const STATUS_LABEL = { sent: 'Sent', delivered: 'Delivered', read: 'Read', failed: 'Not delivered', send_failed: 'Meta refused' };
@@ -80,6 +81,8 @@ export default function WhatsAppLoginTab() {
           empty={<p className="p-6 text-sm text-lilac">No codes requested yet.</p>}
         />
       </Card>
+
+      <WhatsAppMessagesCard />
     </div>
   );
 }

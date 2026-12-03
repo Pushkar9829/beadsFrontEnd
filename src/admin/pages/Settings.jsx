@@ -41,7 +41,7 @@ const TABS = [
   { value: 'notifications', label: 'Notifications', icon: Bell },
   { value: 'seo', label: 'SEO', icon: Search },
   { value: 'webhooks', label: 'Webhooks', icon: Webhook },
-  { value: 'whatsapp', label: 'WhatsApp login', icon: MessageCircle },
+  { value: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
 ];
 
 const SECRET_PLACEHOLDER = 'Saved — leave blank to keep';
