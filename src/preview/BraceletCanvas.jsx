@@ -1,8 +1,9 @@
 // The 3D bracelet. Loaded on its own (three.js is large) by BraceletScene.jsx.
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
-import { Color } from 'three';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Billboard, ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
+import { Color, Vector3 } from 'three';
+import { beadTexture } from './beadPhoto';
 
 const RING = 1; // strand radius in scene units
 
@@ -29,6 +30,57 @@ function Bead({ color, position, radius }) {
       <meshPhysicalMaterial color={color} roughness={0.22} clearcoat={1} clearcoatRoughness={0.12} metalness={0.02} envMapIntensity={1.1} />
     </mesh>
   );
+}
+
+// Stable pseudo-random 0..1 per bead index (same strand -> same look on every render).
+const rand = (i, salt) => {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/** The crystal's own photo, always facing the viewer (a round bead looks the same from any side). */
+function PhotoBead({ texture, position, radius, index }) {
+  const mat = useRef(null);
+  const world = useMemo(() => new Vector3(), []);
+  const spin = rand(index, 1) * Math.PI * 2;
+  const mirror = rand(index, 2) > 0.5 ? -1 : 1;
+  const size = radius * 2 * (0.97 + rand(index, 3) * 0.06); // natural stones are never all the same size
+  // Beads on the far side of the strand are a little darker, as in a photo.
+  useFrame(({ camera }) => {
+    if (!mat.current) return;
+    mat.current.parent?.getWorldPosition(world);
+    const toCam = camera.position.clone().sub(world).normalize();
+    const facing = world.clone().setY(0).normalize().dot(toCam.setY(0).normalize()); // 1 = front, -1 = back
+    const shade = 0.62 + 0.38 * ((facing + 1) / 2);
+    mat.current.color.setScalar(shade);
+  });
+  return (
+    <Billboard position={position}>
+      {/* At the bead's front surface (not its centre), so the thread through the bead stays hidden. */}
+      <mesh position={[0, 0, radius * 0.92]} rotation={[0, 0, spin]} scale={[mirror, 1, 1]}>
+        <planeGeometry args={[size, size]} />
+        <meshBasicMaterial ref={mat} map={texture} transparent alphaTest={0.35} toneMapped={false} />
+      </mesh>
+    </Billboard>
+  );
+}
+
+/** Photo textures for the strand's crystals, keyed by image; null while loading or when unusable. */
+function usePhotoTextures(beads) {
+  const images = useMemo(() => [...new Set(beads.map((b) => b.image).filter(Boolean))], [beads]);
+  const [map, setMap] = useState({});
+  useEffect(() => {
+    let alive = true;
+    images.forEach((img) => {
+      beadTexture(img).then((tex) => {
+        if (alive) setMap((m) => (m[img] === tex ? m : { ...m, [img]: tex }));
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [images]);
+  return map;
 }
 
 // A gold medallion on a jump ring, hanging from the front of the strand.
@@ -59,6 +111,7 @@ function Charm({ color, beadRadius, kind }) {
 
 function Strand({ beads, metalColor, charmKind, threadColor }) {
   const n = beads.length || 18;
+  const photos = usePhotoTextures(beads);
   // Beads sit touching all the way round, like a real strung bracelet.
   const radius = Math.min(0.2, Math.max(0.06, ((Math.PI * RING) / n) * 0.97));
   const slots = useMemo(
@@ -78,7 +131,13 @@ function Strand({ beads, metalColor, charmKind, threadColor }) {
         <meshStandardMaterial color={threadColor} roughness={0.7} />
       </mesh>
       {beads.length
-        ? beads.map((b, i) => <Bead key={i} color={beadColor(b.colorHex, i)} position={slots[i]} radius={radius} />)
+        ? beads.map((b, i) =>
+            photos[b.image] ? (
+              <PhotoBead key={i} texture={photos[b.image]} position={slots[i]} radius={radius} index={i} />
+            ) : (
+              <Bead key={i} color={beadColor(b.colorHex, i)} position={slots[i]} radius={radius} />
+            )
+          )
         : slots.map((p, i) => (
             <mesh key={i} position={p}>
               <sphereGeometry args={[radius, 24, 24]} />
@@ -149,7 +208,7 @@ export default function BraceletCanvas({ beads, view, metalColor, charmKind, thr
   const picture = view === 'picture';
   const wrist = view === 'wrist' || picture;
   const spin = useRef(null);
-  const shotToken = `${beads.map((b) => b.colorHex).join(',')}|${metalColor || ''}|${charmKind || ''}`;
+  const shotToken = `${beads.map((b) => b.image || b.colorHex).join(',')}|${metalColor || ''}|${charmKind || ''}`;
 
   return (
     <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} camera={{ position: VIEWS.front.camera, fov: VIEWS.front.fov }} shadows>

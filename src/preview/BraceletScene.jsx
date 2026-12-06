@@ -22,7 +22,7 @@ class WebGLGuard extends Component {
 
 // Interleaves the crystals round the strand (A B C A B C …) the way the studio lays them out.
 function expandBeads(lines = []) {
-  const queues = (lines || []).map((l) => Array.from({ length: l.quantity || 0 }, () => ({ colorHex: l.colorHex || '#c6a75e', name: l.name })));
+  const queues = (lines || []).map((l) => Array.from({ length: l.quantity || 0 }, () => ({ colorHex: l.colorHex || '#c6a75e', name: l.name, image: l.image })));
   const out = [];
   let added = true;
   while (added) {
@@ -39,7 +39,7 @@ function expandBeads(lines = []) {
 
 function beadsForPreview(layout, lines) {
   if (Array.isArray(layout) && layout.length) {
-    return layout.map((slot) => ({ colorHex: slot.colorHex || '#c6a75e', name: slot.name }));
+    return layout.map((slot) => ({ colorHex: slot.colorHex || '#c6a75e', name: slot.name, image: slot.image }));
   }
   return expandBeads(lines);
 }
