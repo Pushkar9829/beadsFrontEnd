@@ -1,4 +1,5 @@
 // Bracelet studio settings (BraceletConfig singleton): limits, sizes, threads, CZ, packaging prices, paths.
+import { Link } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Calculator, RotateCcw, Save } from 'lucide-react';
 import { money, plural } from '../lib/format';
@@ -33,7 +34,7 @@ const PACKAGING_PRICES = [
   { key: 'box', label: 'Box', hint: 'Gift box' },
   { key: 'clasp', label: 'Clasp', hint: 'Clasp or knot finish' },
   { key: 'charm', label: 'Charm', hint: 'Base charm price; the finish price is added on top' },
-  { key: 'thread', label: 'Thread', hint: 'Same for every thread type' },
+  { key: 'thread', label: 'Thread', hint: 'Same for every thread (also on Beads & charms → Threads)' },
 ];
 const PACKAGING_LABEL_KEYS = ['box', 'clasp', 'charm', 'cz', 'roundCz', 'thread'];
 const PACKAGING_LABEL_DEFAULTS = { box: 'Box', clasp: 'Clasp', charm: 'Charm', cz: 'CZ', roundCz: 'Round CZ', thread: 'Thread' };
@@ -91,8 +92,6 @@ function toBody(v) {
     beadSizesMm: v.beadSizesMm.map(Number),
     wristSizes: v.wristSizes,
     defaultWristSize: v.defaultWristSize,
-    threadTypes: stripKeys(v.threadTypes).map((t) => ({ ...t, key: t.key.trim(), label: t.label.trim() })),
-    defaultThreadType: v.defaultThreadType,
     czOptions: stripKeys(v.czOptions).map((t) => ({ ...t, key: t.key.trim(), label: t.label.trim(), price: Number(t.price) || 0 })),
     defaultCzStyle: v.defaultCzStyle,
     // packaging.cz / roundCz are mirrored by the server from the CZ options with keys "cz" and "round".
@@ -136,9 +135,7 @@ function validate(v) {
       if (withPrice && (r.price === '' || Number(r.price) < 0)) e[`${prefix}.${i}.price`] = 'Must be 0 or more.';
     });
   };
-  rowsCheck(v.threadTypes, 'threadTypes', false);
   rowsCheck(v.czOptions, 'czOptions', true);
-  if (v.threadTypes.length && !v.threadTypes.some((t) => t.key.trim() === v.defaultThreadType)) e.defaultThreadType = 'Choose one of the thread types.';
   if (!v.czOptions.length) e.czOptions = 'Add at least one CZ option.';
   else if (!v.czOptions.some((t) => t.key.trim() === v.defaultCzStyle)) e.defaultCzStyle = 'Choose one of the CZ options.';
 
@@ -280,19 +277,10 @@ function ConfigForm({ config, charms }) {
           </Card>
 
           <Card>
-            <CardHeader title="Thread types" description="Shown on the finish step. Every thread costs the Thread packaging price." />
-            <RowListEditor
-              rows={v.threadTypes}
-              onChange={(rows) => form.set('threadTypes', rows)}
-              addLabel="Add thread type"
-              title={(t, i) => t.label || `Thread ${i + 1}`}
-              makeRow={() => ({ key: '', label: '', detail: '', icon: '', image: '', _k: newKey() })}
-              render={(t, update, i) => <OptionFields row={t} update={update} errors={errors} prefix={`threadTypes.${i}`} />}
-            />
-            <Divider className="my-4" />
-            <Field label="Default thread" error={errors.defaultThreadType}>
-              {({ id }) => <Select id={id} placeholder="Choose a default" options={v.threadTypes.filter((t) => t.key.trim()).map((t) => ({ value: t.key.trim(), label: t.label || t.key }))} {...form.bind('defaultThreadType')} />}
-            </Field>
+            <CardHeader title="Threads" description="Thread choices are edited on Beads & charms → Threads, next to the charms." />
+            <Link to="/admin/beads?tab=threads" className="text-sm text-gold hover:underline">
+              Open Beads & charms → Threads →
+            </Link>
           </Card>
 
           <Card>

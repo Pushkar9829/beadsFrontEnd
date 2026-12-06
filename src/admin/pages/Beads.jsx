@@ -1,6 +1,6 @@
 // Beads & charms for the bracelet studio.
 import { useMemo, useState } from 'react';
-import { Gem, PackagePlus, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Gem, PackagePlus, Pencil, Plus, Sparkles, Spool, Trash2 } from 'lucide-react';
 import { mediaUrl } from '../../api/client';
 import { money, number, plural } from '../lib/format';
 import { apiGet, apiSend, toPayload, useApiMutation } from '../lib/query';
@@ -39,6 +39,7 @@ import {
 } from '../ui';
 import { STUDIO, STUDIO_INVALIDATE, idOf, isHexColor, newKey, slugify, stockState, stripKeys, useStudioBeads, useStudioCharms, withKeys } from './studio/api';
 import { BeadThumb, ColorInput, RowListEditor } from './studio/shared';
+import ThreadsTab from './studio/ThreadsTab';
 
 // Bead writes also change the Inventory page's bead tab.
 const BEAD_INVALIDATE = [...STUDIO_INVALIDATE, '/admin/inventory'];
@@ -58,14 +59,19 @@ export default function Beads() {
   const charmsQuery = useStudioCharms();
   const [editingBead, setEditingBead] = useState(null);
   const [editingCharm, setEditingCharm] = useState(null);
+  const [editingThread, setEditingThread] = useState(null);
 
   return (
     <>
       <PageHeader
         title="Beads & charms"
-        description="Crystals customers string in the bracelet studio, and the charms that finish each bracelet."
+        description="Crystals customers string in the bracelet studio, and the charms and threads that finish each bracelet."
         actions={
-          state.tab === 'charms' ? (
+          state.tab === 'threads' ? (
+            <Button variant="primary" icon={Plus} onClick={() => setEditingThread('new')}>
+              New thread
+            </Button>
+          ) : state.tab === 'charms' ? (
             <Button variant="primary" icon={Plus} onClick={() => setEditingCharm('new')}>
               New charm
             </Button>
@@ -82,9 +88,12 @@ export default function Beads() {
         items={[
           { value: 'beads', label: 'Beads', icon: Gem, count: beadsQuery.data ? beadsQuery.beads.length : undefined },
           { value: 'charms', label: 'Charms', icon: Sparkles, count: charmsQuery.data ? charmsQuery.charms.length : undefined },
+          { value: 'threads', label: 'Threads', icon: Spool, count: charmsQuery.config ? (charmsQuery.config.threadTypes || []).length : undefined },
         ]}
       />
-      {state.tab === 'charms' ? (
+      {state.tab === 'threads' ? (
+        <ThreadsTab config={charmsQuery.config} editing={editingThread} setEditing={setEditingThread} />
+      ) : state.tab === 'charms' ? (
         <CharmList query={charmsQuery} state={state} set={set} onEdit={setEditingCharm} />
       ) : (
         <BeadList query={beadsQuery} state={state} set={set} onEdit={setEditingBead} />

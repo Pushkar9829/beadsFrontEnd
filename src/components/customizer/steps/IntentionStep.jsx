@@ -4,11 +4,19 @@ import { useCustomizerStore } from '../../../store/customizerStore';
 import { qtyOf } from '../../../lib/studioFlow';
 import { PurposeIcon } from '../PurposeGrid';
 import CrystalModal from '../CrystalModal';
+import { mediaUrl } from '../../../api/client';
 
 // Older seed descriptions end with "Design name: X." — the bracelet name is shown on its own line.
 function cleanDescription(it) {
   const text = String(it.description || '').trim();
   return it.braceletName ? text.replace(/\s*Design name:.*$/i, '').trim() : text;
+}
+
+// Icon set by the admin on the intention (Admin -> Purposes & intentions): a picture, else an emoji.
+function IntentionArt({ it }) {
+  if (it.image) return <img src={mediaUrl(it.image)} alt="" className="sb-icard-img" loading="lazy" />;
+  if (it.icon) return <span className="sb-icard-emoji">{it.icon}</span>;
+  return null;
 }
 
 // Step 2 of the purpose path, beeds_ecommerce StudioBuilderPage.jsx "STEP 2: CHOOSE AN INTENTION"
@@ -82,7 +90,14 @@ export default function IntentionStep() {
                   <Check size={12} strokeWidth={3} />
                 </span>
               )}
-              <span className="sb-icard-n">{String(i + 1).padStart(2, '0')}</span>
+              <span className="sb-icard-top">
+                {(it.image || it.icon) && (
+                  <span className="sb-icard-ic" aria-hidden>
+                    <IntentionArt it={it} />
+                  </span>
+                )}
+                <span className="sb-icard-n">{String(i + 1).padStart(2, '0')}</span>
+              </span>
               <span className={`sb-icard-t${it.braceletName ? ' has-badge' : ''}`}>{it.name}</span>
               {it.braceletName && <span className="sb-icard-b">{it.braceletName}</span>}
               {desc && <span className="sb-icard-p">{desc}</span>}
