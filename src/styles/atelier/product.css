@@ -459,3 +459,27 @@
 .pd-page .pd-related-head .gold-italic { color: #9A7432; }
 .pd-page .pd-option-pills .pill-tab { color: #7A5A1E; border-color: rgba(122, 90, 30, 0.55); background: rgba(255, 255, 255, 0.45); }
 .pd-page .pd-option-pills .pill-tab.active { color: #2A1608; border-color: #9A7432; background: rgba(176, 138, 62, 0.14); }
+
+/* "Buy it now" under the add-to-bag row (client request 2026-12-06, like gemsmantra.com): adds the piece
+   and goes straight to checkout. Dark brown so it reads as the main action on the cream page. */
+.pd-page .pd-buynow {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  margin: -18px 0 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #2A1608;
+  border-radius: 4px;
+  background: #2A1608;
+  color: #F6EEDD;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.pd-page .pd-buynow:hover { background: transparent; color: #2A1608; }
+.pd-page .pd-buynow:disabled { opacity: 0.6; cursor: wait; }

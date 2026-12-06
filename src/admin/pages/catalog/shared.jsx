@@ -6,7 +6,7 @@ export const FAMILIES = [
   { value: 'crystals', label: 'Crystals' },
   { value: 'rudraksha', label: 'Rudraksha' },
   { value: 'gemstones', label: 'Gemstones' },
-  { value: 'others', label: 'Others' },
+  { value: 'others', label: 'Kuberstones Mall' }, // slug stays 'others' (saved on products/categories)
 ];
 
 /** A category family may be one slug or a list of slugs. */

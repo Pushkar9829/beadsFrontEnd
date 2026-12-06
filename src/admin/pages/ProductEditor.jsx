@@ -284,7 +284,7 @@ function EditorForm({ isNew, product }) {
               {({ id }) => <Textarea id={id} rows={2} maxLength={300} {...form.bind('shortDescription')} />}
             </Field>
             <Field label="Description">{({ id }) => <Textarea id={id} rows={8} {...form.bind('description')} />}</Field>
-            <Field label="Benefits" hint="One per line, up to 8. Shown as “Sacred energy & benefits” on the product page.">
+            <Field label="Key features" hint="One per line, up to 8. Shown as “Key features” on the product page.">
               {({ id }) => <Textarea id={id} rows={4} {...form.bind('benefits')} />}
             </Field>
           </Card>

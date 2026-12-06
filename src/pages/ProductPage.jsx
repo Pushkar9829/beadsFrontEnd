@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Check, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Check, Heart, Minus, Plus, ShoppingBag, Star, Zap } from 'lucide-react';
 import api, { mediaUrl } from '../api/client';
 import { useCartStore, useInBag } from '../store/cartStore';
 import { useWishlistStore } from '../store/wishlistStore';
@@ -72,6 +72,8 @@ export default function ProductPage() {
   const [shot, setShot] = useState(0);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const navigate = useNavigate();
   const addProduct = useCartStore((s) => s.addProduct);
   const inBag = useInBag(product?._id);
   const wishlisted = useWishlistStore((s) => (product ? s.has(product._id) : false));
@@ -139,6 +141,18 @@ export default function ProductPage() {
     if (soldOut) return;
     await addProduct(product, qty);
     setAdded(true);
+  }
+
+  // "Buy it now": put the piece in the bag (if it is not there yet) and go straight to checkout.
+  async function buyNow() {
+    if (soldOut || buying) return;
+    setBuying(true);
+    try {
+      if (inBag === 0) await addProduct(product, qty);
+      navigate('/checkout');
+    } finally {
+      setBuying(false);
+    }
   }
 
   return (
@@ -258,6 +272,12 @@ export default function ProductPage() {
                 <Heart size={18} fill={wishlisted ? '#D9AE4F' : 'none'} />
               </button>
             </div>
+            {!soldOut && (
+              <button type="button" className="pd-buynow" disabled={buying} onClick={buyNow}>
+                <Zap size={16} />
+                <span>{labels.buyNowLabel || 'Buy it now'}</span>
+              </button>
+            )}
             {added && inBag === 0 && (
               <p className="pd-note" role="status">
                 <Check size={14} /> Added to bag. <Link to="/cart">View bag →</Link>
@@ -282,7 +302,7 @@ export default function ProductPage() {
 
             {benefits.length > 0 && (
               <div className="pd-list">
-                <span className="pd-list-h">{labels.benefitsLabel || 'Sacred energy & benefits'}</span>
+                <span className="pd-list-h">{labels.benefitsLabel || 'Key features'}</span>
                 <ul>
                   {benefits.map((b, i) => (
                     <li key={i}>{b}</li>

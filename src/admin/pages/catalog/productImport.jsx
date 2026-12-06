@@ -8,12 +8,12 @@ const COLUMNS = [
   ['Price', 'Required. Selling price in rupees, e.g. 1299.'],
   ['MRP', 'Optional. Higher "was" price shown struck through.'],
   ['Category', 'Optional. Copy a name from the Categories sheet, e.g. KUBERSTONES MALL.'],
-  ['Family', 'Optional when the category has one family: crystals, rudraksha, gemstones or others.'],
+  ['Family', 'Optional when the category has one family: crystals, rudraksha, gemstones or others (= Kuberstones Mall).'],
   ['Stock', 'Optional. Pieces available. Empty = 0 for a new product (unchanged when updating).'],
   ['SKU', 'Optional. Your product code. A row with an existing SKU UPDATES that product instead of adding a new one.'],
   ['Short Description', 'Optional. One line for product cards.'],
   ['Description', 'Optional. Full text for the product page.'],
-  ['Benefits', 'Optional. Separate with | e.g. Calm | Focus | Protection (up to 8).'],
+  ['Key features', 'Optional. Separate with | e.g. Calm | Focus | Protection (up to 8). A "Benefits" column also works.'],
   ['Images', 'Optional. File names of pictures already uploaded in Admin → Media (e.g. tiger-eye.jpg), or full web links. Separate several with |. The first is the cover.'],
   ['Active', 'Optional. yes = visible on the store (default), no = hidden.'],
   ['Featured', 'Optional. yes = shown in the homepage featured rail.'],
@@ -105,7 +105,7 @@ export async function downloadListing(filters = {}) {
     '1. This is your current product listing. Change prices, stock or text, then save the file.',
     '2. Use "Upload Excel" on Admin → Products. Each row updates the product with the same SKU (keep the SKU column as it is).',
     '3. A row with a new SKU (or none) adds a new product. Removing a row here does NOT delete the product.',
-    '4. Empty cells keep what the product already has; they do not erase descriptions or benefits.',
+    '4. Empty cells keep what the product already has; they do not erase descriptions or key features.',
   ]);
   return all.length;
 }
