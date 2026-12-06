@@ -12,7 +12,7 @@ const authFields = [
   text('cardKicker', 'Card kicker'),
   row([text('submitLabel', 'Submit label'), text('submitBusy', 'Busy label')]),
   row([text('footer', 'Footer text'), text('footerLink', 'Footer link text')]),
-  media('image', 'Side photo', { folder: 'banner', aspect: 'aspect-[4/5]', hint: 'Leave empty to use the built-in photo.' }),
+  media('image', 'Banner photo', { folder: 'banner', aspect: 'aspect-[4/5]', hint: 'The large photo beside the form (on phones it sits above the form). Portrait works best. Leave empty to use the built-in photo.' }),
 ];
 const bagFields = [
   eyebrowTitle(),
@@ -162,8 +162,8 @@ export const PAGE_SECTIONS = [
       row([text('submitLabel', 'Submit label'), text('submitBusy', 'Busy label')]),
     ],
   },
-  { key: 'pageLogin', label: 'Sign in', group: 'Pages', hint: 'Login page', preview: '/login', base: 'pages.login', fields: authFields },
-  { key: 'pageRegister', label: 'Create account', group: 'Pages', hint: 'Register page', preview: '/register', base: 'pages.register', fields: authFields },
+  { key: 'pageLogin', label: 'Sign in', group: 'Pages', hint: 'Sign-in page banner and text', preview: '/login', base: 'pages.login', fields: authFields },
+  { key: 'pageRegister', label: 'Create account', group: 'Pages', hint: 'Create-account page banner and text', preview: '/register', base: 'pages.register', fields: authFields },
   {
     key: 'pageAccount',
     label: 'Account',

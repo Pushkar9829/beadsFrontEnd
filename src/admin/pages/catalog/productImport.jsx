@@ -19,36 +19,23 @@ const COLUMNS = [
   ['Featured', 'Optional. yes = shown in the homepage featured rail.'],
 ];
 
-/** Downloads kuberstones-bulk-listing.xlsx: Products (headers + examples), Instructions and Categories. */
-export async function downloadTemplate() {
-  const XLSX = await import('xlsx');
-  let categories = [];
+async function loadCategories() {
   try {
     const data = await apiSend('get', '/categories/admin/all');
-    categories = data?.categories || data?.items || [];
+    return data?.categories || data?.items || [];
   } catch {
-    /* template still works without the list */
+    return []; // the file still works without the list
   }
-  const catName = (slugRx, fallback) => categories.find((c) => slugRx.test(c.slug || ''))?.name || fallback;
-  const mall = catName(/mall/, 'KUBERSTONES MALL');
+}
+
+/** Writes the bulk-listing workbook: Products (given rows), Instructions and Categories. */
+async function writeBook(rows, categories, fileName, steps) {
+  const XLSX = await import('xlsx');
   const headers = COLUMNS.map(([h]) => h);
-  const examples = [
-    ['Tiger Eye Bracelet (example – delete this row)', 1299, 1599, mall, 'crystals', 10, 'KS-TIGER-01', 'Courage and focus stone', 'Hand-strung 8 mm tiger eye beads.', 'Courage | Focus | Grounding', 'tiger-eye.jpg', 'yes', 'no'],
-    ['Five Mukhi Rudraksha Mala (example – delete this row)', 2100, '', catName(/rudraksha/, 'Rudraksha'), 'rudraksha', 5, '', '', '', 'Peace | Health', '', 'yes', 'no'],
-  ];
-  const products = XLSX.utils.aoa_to_sheet([headers, ...examples]);
+  const products = XLSX.utils.aoa_to_sheet([headers, ...rows]);
   products['!cols'] = headers.map((h) => ({ wch: Math.max(14, h.length + 4) }));
   products['!cols'][0] = { wch: 46 };
-  const instructions = XLSX.utils.aoa_to_sheet([
-    ['How to list products in bulk'],
-    ['1. Fill one row per product on the "Products" sheet (keep the header row). Delete the two example rows.'],
-    ['2. Upload product photos first in Admin → Media, then type their file names in the Images column.'],
-    ['3. Save the file and use "Upload Excel" on Admin → Products. Rows with problems are listed with their row number; fix them and upload again.'],
-    ['4. Uploading the same SKU again updates that product (price, stock, text) instead of adding a copy.'],
-    [],
-    ['Column', 'What to fill'],
-    ...COLUMNS,
-  ]);
+  const instructions = XLSX.utils.aoa_to_sheet([['How to list products in bulk'], ...steps.map((t) => [t]), [], ['Column', 'What to fill'], ...COLUMNS]);
   instructions['!cols'] = [{ wch: 20 }, { wch: 110 }];
   const catSheet = XLSX.utils.aoa_to_sheet([
     ['Category name (copy exactly)', 'Families'],
@@ -59,7 +46,68 @@ export async function downloadTemplate() {
   XLSX.utils.book_append_sheet(book, products, 'Products');
   XLSX.utils.book_append_sheet(book, instructions, 'Instructions');
   XLSX.utils.book_append_sheet(book, catSheet, 'Categories');
-  XLSX.writeFile(book, 'kuberstones-bulk-listing.xlsx');
+  XLSX.writeFile(book, fileName);
+}
+
+/** Downloads kuberstones-bulk-listing.xlsx: Products (headers + examples), Instructions and Categories. */
+export async function downloadTemplate() {
+  const categories = await loadCategories();
+  const catName = (slugRx, fallback) => categories.find((c) => slugRx.test(c.slug || ''))?.name || fallback;
+  const mall = catName(/mall/, 'KUBERSTONES MALL');
+  const examples = [
+    ['Tiger Eye Bracelet (example – delete this row)', 1299, 1599, mall, 'crystals', 10, 'KS-TIGER-01', 'Courage and focus stone', 'Hand-strung 8 mm tiger eye beads.', 'Courage | Focus | Grounding', 'tiger-eye.jpg', 'yes', 'no'],
+    ['Five Mukhi Rudraksha Mala (example – delete this row)', 2100, '', catName(/rudraksha/, 'Rudraksha'), 'rudraksha', 5, '', '', '', 'Peace | Health', '', 'yes', 'no'],
+  ];
+  await writeBook(examples, categories, 'kuberstones-bulk-listing.xlsx', [
+    '1. Fill one row per product on the "Products" sheet (keep the header row). Delete the two example rows.',
+    '2. Upload product photos first in Admin → Media, then type their file names in the Images column.',
+    '3. Save the file and use "Upload Excel" on Admin → Products. Rows with problems are listed with their row number; fix them and upload again.',
+    '4. Uploading the same SKU again updates that product (price, stock, text) instead of adding a copy.',
+  ]);
+}
+
+const yesNo = (v) => (v ? 'yes' : 'no');
+
+/**
+ * Downloads the existing products (all pages of the given admin filters) in the same columns as the
+ * template, so the file can be edited and uploaded again: rows are matched by SKU and update in place.
+ * Returns the number of products written.
+ */
+export async function downloadListing(filters = {}) {
+  const all = [];
+  for (let page = 1; page <= 200; page += 1) {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...filters, page, limit: 100 })) if (v !== undefined && v !== null && v !== '') params.set(k, v);
+    const data = await apiSend('get', `/products/admin/all?${params}`);
+    const batch = data?.products || [];
+    all.push(...batch);
+    const pages = data?.pagination?.pages || data?.pagination?.totalPages || 1;
+    if (!batch.length || page >= pages) break;
+  }
+  const categories = await loadCategories();
+  const rows = all.map((p) => [
+    p.name,
+    p.price ?? '',
+    p.compareAtPrice > p.price ? p.compareAtPrice : '',
+    p.categoryId?.name || '',
+    p.family || '',
+    p.stock ?? 0,
+    p.sku || '',
+    p.shortDescription || '',
+    p.description || '',
+    (p.benefits || []).filter(Boolean).join(' | '),
+    (p.images || []).filter(Boolean).join(' | '),
+    yesNo(p.isActive !== false),
+    yesNo(p.featured),
+  ]);
+  const day = new Date().toISOString().slice(0, 10);
+  await writeBook(rows, categories, `kuberstones-products-${day}.xlsx`, [
+    '1. This is your current product listing. Change prices, stock or text, then save the file.',
+    '2. Use "Upload Excel" on Admin → Products. Each row updates the product with the same SKU (keep the SKU column as it is).',
+    '3. A row with a new SKU (or none) adds a new product. Removing a row here does NOT delete the product.',
+    '4. Empty cells keep what the product already has; they do not erase descriptions or benefits.',
+  ]);
+  return all.length;
 }
 
 /**

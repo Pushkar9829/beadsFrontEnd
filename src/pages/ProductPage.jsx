@@ -181,8 +181,8 @@ export default function ProductPage() {
 
           <div>
             <span className="pd-tag">
-              {house?.name || product.family}
-              {product.categoryId?.name ? ` · ${product.categoryId.name}` : ''}
+              {/* Only the three houses are named; "others" (e.g. Kuberstones Mall) shows just its category. */}
+              {[house?.name, product.categoryId?.name].filter(Boolean).join(' · ')}
             </span>
             <h1 className="pd-title">{product.name}</h1>
             {rating > 0 && reviewCount > 0 && (

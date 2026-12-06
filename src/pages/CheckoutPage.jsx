@@ -7,7 +7,7 @@ import { useCartStore } from '../store/cartStore';
 import { useSite } from '../store/contentStore';
 import { startCashfreeCheckout } from '../lib/cashfree';
 import { formatInr } from '../lib/format';
-import { itemTitle } from '../lib/cartItems';
+import { itemHouseLabel, itemTitle } from '../lib/cartItems';
 import GemVisual from '../components/ui/GemVisual';
 import AddressPicker from '../components/checkout/AddressPicker';
 import AddressFormModal from '../components/checkout/AddressFormModal';
@@ -28,7 +28,8 @@ function emptyDraft(user) {
 }
 
 export default function CheckoutPage() {
-  const page = useSite().pages.checkout;
+  const site = useSite();
+  const page = site.pages.checkout;
   const user = useAuthStore((s) => s.user);
   const hydrate = useAuthStore((s) => s.hydrate);
   const updateProfile = useAuthStore((s) => s.updateProfile);
@@ -345,7 +346,7 @@ export default function CheckoutPage() {
                       <GemVisual color={snap.colorHex || snap.beads?.[0]?.colorHex} image={snap.image} className="co-thumb-img" name={title} />
                     </div>
                     <div className="co-item-body">
-                      <span className="co-label is-item">{item.kind === 'custom_bracelet' ? 'Studio' : snap.family || 'Crystals'}</span>
+                      {itemHouseLabel(item, site) && <span className="co-label is-item">{itemHouseLabel(item, site)}</span>}
                       <h4 className="co-item-name">{href ? <Link to={href}>{title}</Link> : title}</h4>
                       <div className="co-item-row">
                         <span className="co-qty">Qty {item.quantity}</span>

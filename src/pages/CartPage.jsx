@@ -10,7 +10,7 @@ import { useAuthStore } from '../store/authStore';
 import { useSite } from '../store/contentStore';
 import { fillCopy } from '../lib/homeContent';
 import { formatInr } from '../lib/format';
-import { itemMeta, itemTitle } from '../lib/cartItems';
+import { itemHouseLabel, itemMeta, itemTitle } from '../lib/cartItems';
 import GemVisual from '../components/ui/GemVisual';
 import { showToast } from '../components/layout/QuickToast';
 import emblem from '../assets/brand/emblem.png';
@@ -34,7 +34,8 @@ function shippingProgress(quote, amount) {
 }
 
 export default function CartPage() {
-  const page = useSite().pages.cart;
+  const site = useSite();
+  const page = site.pages.cart;
   const items = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
   const remove = useCartStore((s) => s.remove);
@@ -104,7 +105,7 @@ export default function CartPage() {
                     <GemVisual color={snap.colorHex || snap.beads?.[0]?.colorHex} image={snap.image} className="bag-thumb-img" name={title} />
                   </div>
                   <div className="bag-item-body">
-                    <span className="bag-cat">{item.kind === 'custom_bracelet' ? 'Studio' : snap.family || 'Crystals'}</span>
+                    {itemHouseLabel(item, site) && <span className="bag-cat">{itemHouseLabel(item, site)}</span>}
                     <h4 className="bag-name">{href ? <Link to={href}>{title}</Link> : title}</h4>
                     {meta && <p className="bag-meta">{meta}</p>}
                     <div className="bag-item-row">

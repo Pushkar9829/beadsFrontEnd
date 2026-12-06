@@ -99,7 +99,7 @@ export default function CategoryPage() {
        
         image={loading ? houseImage : heroImage}
         crumbs={crumbs}
-        eyebrow={house?.roman ? `House ${house.roman}` : house?.name || familySlug}
+        eyebrow={house?.roman ? `House ${house.roman}` : house?.name /* no house (e.g. Kuberstones Mall in "others"): no family label */}
         title={category?.name || ' '}
         body={category?.description}
         meta={loading ? [] : heroMeta(products.length)}

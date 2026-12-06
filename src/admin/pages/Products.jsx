@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Package, Plus, Star, Upload } from 'lucide-react';
+import { Download, Eye, EyeOff, Package, Plus, Star, Upload } from 'lucide-react';
 import { apiSend, useApiList, useApiMutation } from '../lib/query';
 import { useUrlState } from '../lib/urlState';
 import { money, plural } from '../lib/format';
 import { Badge, BulkBar, Button, DataTable, EmptyState, FilterSelect, PageHeader, Pagination, SearchInput, Thumb, Toolbar, useConfirm } from '../ui';
 import { CategorySelect } from '../ui/pickers';
 import { FAMILIES, PRODUCT_INVALIDATE, StockCell, familyLabel, firstImage } from './catalog/shared';
-import { ImportResult, downloadTemplate, readSheet } from './catalog/productImport';
+import { ImportResult, downloadListing, downloadTemplate, readSheet } from './catalog/productImport';
+import { toast } from '../../lib/adminToast';
 
 const DEFAULTS = { q: '', status: 'all', family: 'all', categoryId: '', stock: 'all', featured: 'all', sort: '-createdAt', page: 1 };
 
@@ -41,6 +42,7 @@ export default function Products() {
   const fileRef = useRef(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
+  const [exporting, setExporting] = useState(false);
 
   // A selection only applies to the rows on screen: changing page, filter, search or sort clears it, so a
   // bulk action never touches products that are no longer visible.
@@ -119,6 +121,20 @@ export default function Products() {
     }
   };
 
+  // Downloads the products the current filters show (every page), in the bulk-listing columns.
+  const exportListing = async () => {
+    setExporting(true);
+    try {
+      const { q, status, family, categoryId, stock, featured, sort } = state;
+      const count = await downloadListing({ q, status, family, categoryId, stock, featured, sort });
+      toast(`Downloaded ${plural(count, 'product')}.`);
+    } catch (err) {
+      toast(err?.message || 'Could not download the listing.', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const filtered = state.q || state.status !== 'all' || state.family !== 'all' || state.categoryId || state.stock !== 'all' || state.featured !== 'all';
 
   const columns = [
@@ -174,6 +190,9 @@ export default function Products() {
         description="Everything sold in the store. Click a product to edit it."
         actions={
           <>
+            <Button icon={Download} disabled={exporting} onClick={exportListing} title={filtered ? 'Downloads the products matching the current filters' : 'Downloads every product'}>
+              {exporting ? 'Preparing…' : filtered ? 'Download filtered listing' : 'Download listing'}
+            </Button>
             <Button onClick={() => downloadTemplate()}>Excel template</Button>
             <Button icon={Upload} disabled={importing} onClick={() => fileRef.current?.click()}>
               {importing ? 'Uploading…' : 'Upload Excel'}

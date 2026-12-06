@@ -32,3 +32,15 @@ export function itemMeta(item) {
   if (beads?.length) parts.push(beads.join(' · '));
   return parts.join(' · ');
 }
+
+/**
+ * Small label above a bag/checkout line: "Studio" for custom bracelets, the house name (Crystals,
+ * Rudraksha, Gemstones) for ready-made pieces, nothing for "others" (e.g. Kuberstones Mall).
+ */
+export function itemHouseLabel(item, site) {
+  if (item?.kind === 'custom_bracelet') return 'Studio';
+  const family = item?.snapshot?.family;
+  const houses = site?.houses?.items || [];
+  const fallback = { crystals: 'Crystals', rudraksha: 'Rudraksha', gemstones: 'Gemstones' };
+  return houses.find((h) => h.slug === family)?.name || fallback[family] || '';
+}

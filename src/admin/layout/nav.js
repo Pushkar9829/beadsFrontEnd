@@ -8,6 +8,7 @@ import {
   FolderTree,
   Gem,
   HelpCircle,
+  LogIn,
   Home,
   Image,
   Inbox,
@@ -92,6 +93,7 @@ export const NAV = [
     items: [
       { to: '/admin/home-layout', label: 'Homepage', icon: Home },
       { to: '/admin/content', label: 'Site pages', icon: FileText },
+      { to: '/admin/content?section=pageLogin', label: 'Sign-in banner', icon: LogIn },
       { to: '/admin/blog', label: 'Journal', icon: BookOpen },
       { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle },
       { to: '/admin/media', label: 'Media library', icon: Image },
@@ -127,7 +129,13 @@ export function flatNav(isAdmin) {
 }
 
 export function isActive(item, location) {
-  const [path] = item.to.split('?');
+  const [path, query] = item.to.split('?');
+  // A shortcut with a query (e.g. Site pages -> Sign in) is only active on that exact view.
+  if (query) {
+    const want = new URLSearchParams(query);
+    const have = new URLSearchParams(location.search || '');
+    return location.pathname === path && [...want].every(([k, v]) => have.get(k) === v);
+  }
   if (item.end) return location.pathname === path;
   return location.pathname === path || location.pathname.startsWith(`${path}/`);
 }
