@@ -1,7 +1,7 @@
 // Shared storefront pieces (product card, reveal and countdown hooks, facts tokens) and the site footer.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import { mediaUrl } from '../../../api/client';
 import { useCartStore, useInBag } from '../../../store/cartStore';
 import { useWishlistStore } from '../../../store/wishlistStore';
@@ -79,6 +79,8 @@ export function NCard({ product, badge }) {
   const inBag = useInBag(product._id);
   const wishlisted = useWishlistStore((s) => s.has(product._id));
   const toggleWish = useWishlistStore((s) => s.toggle);
+  const navigate = useNavigate();
+  const soldOut = product.stock !== undefined && product.stock <= 0;
   const { rating, reviewCount } = resolveProductRating(product);
   const was = product.originalPrice || product.compareAtPrice;
   const off = was > product.price ? Math.round((1 - product.price / was) * 100) : 0;
@@ -110,19 +112,6 @@ export function NCard({ product, badge }) {
         >
           <Heart size={16} stroke={wishlisted ? '#E05353' : '#222222'} fill={wishlisted ? '#E05353' : 'none'} strokeWidth={1.8} />
         </button>
-        <div className="modern-quick-add">
-          {inBag > 0 ? (
-            <Link to="/cart" className="modern-quick-add-btn is-in-bag">
-              <ShoppingBag size={13} strokeWidth={1.8} />
-              <span>In your bag · View bag</span>
-            </Link>
-          ) : (
-            <button type="button" className="modern-quick-add-btn" onClick={() => addProduct(product, 1).then(() => showToast(`Added ${product.name} to your bag`), () => {})}>
-              <ShoppingBag size={13} strokeWidth={1.8} />
-              <span>Quick Add</span>
-            </button>
-          )}
-        </div>
       </div>
       <Link to={`/p/${product.slug}`} className="modern-card-info">
         <div className="modern-info-top">
@@ -141,6 +130,38 @@ export function NCard({ product, badge }) {
           </div>
         )}
       </Link>
+      {/* Add to cart / Buy now on every card (client request 2026-12-07, like gemsmantra.com). */}
+      <div className="modern-card-actions">
+        {soldOut ? (
+          <span className="modern-card-btn is-out">Sold out</span>
+        ) : (
+          <>
+            {inBag > 0 ? (
+              <Link to="/cart" className="modern-card-btn is-cart is-in-bag">
+                In cart
+              </Link>
+            ) : (
+              <button type="button" className="modern-card-btn is-cart" onClick={() => addProduct(product, 1).then(() => showToast(`Added ${product.name} to your cart`), () => {})}>
+                Add to cart
+              </button>
+            )}
+            <button
+              type="button"
+              className="modern-card-btn is-buy"
+              onClick={async () => {
+                try {
+                  if (inBag === 0) await addProduct(product, 1);
+                  navigate('/checkout');
+                } catch {
+                  /* the cart store shows its own error */
+                }
+              }}
+            >
+              Buy now
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }

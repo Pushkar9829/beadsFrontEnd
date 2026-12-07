@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Compass, LogOut, MapPin, Package, Sparkles, User } from 'lucide-react';
+import { Award, Compass, LogOut, MapPin, Package, Sparkles, User } from 'lucide-react';
 import api, { mediaUrl } from '../api/client';
 import { useAuthStore } from '../store/authStore';
 import { useCartStore } from '../store/cartStore';
@@ -76,10 +76,47 @@ const STATUS_LABEL = {
 };
 const TABS = [
   { id: 'orders', label: 'Sacred Orders', key: 'tabOrders', Icon: Package },
+  // Every crystal certificate the atelier uploaded on the customer's orders, in one place.
+  { id: 'certificates', label: 'Certificates', key: 'tabCertificates', Icon: Award },
   // Source tab "Vedic Guidance" (AuthPage.jsx 350), now backed by the free Kundli.
   { id: 'kundli', label: 'My Kundli', key: 'tabKundli', Icon: Compass },
   { id: 'profile', label: 'Personal Dossier', key: 'tabProfile', Icon: User },
 ];
+
+/** All certificates from all orders, newest order first. */
+function CertificateList({ orders }) {
+  const certs = orders.flatMap((o) => (o.certificates || []).map((cert) => ({ ...cert, orderNumber: o.orderNumber, placedAt: o.createdAt })));
+  if (!certs.length) {
+    return (
+      <div className="acct-panel acct-empty">
+        <h3 className="acct-panel-t">No certificates yet.</h3>
+        <p className="acct-muted">When the atelier uploads the certificate for a crystal you bought, it appears here to view and download.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="acct-panel">
+      <h3 className="acct-panel-t">Crystal certificates</h3>
+      <div className="acct-order-certs">
+        <ul>
+          {certs.map((cert) => (
+            <li key={cert._id}>
+              <a href={mediaUrl(cert.url)} target="_blank" rel="noreferrer" download className="acct-order-cert">
+                <span aria-hidden>{cert.fileType === 'image' ? '🖼' : '📄'}</span>
+                <span>
+                  {cert.title}
+                  {cert.itemName ? <small> · {cert.itemName}</small> : null}
+                  <small> · Order {cert.orderNumber}</small>
+                </span>
+                <span className="acct-order-cert-dl">View / download</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 export default function AccountPage() {
   const site = useSite();
@@ -257,6 +294,13 @@ export default function AccountPage() {
             <AddressBook />
           </div>
         )}
+
+        {tab === 'certificates' &&
+          (loading ? (
+            <Spinner />
+          ) : (
+            <CertificateList orders={orders} />
+          ))}
 
         {tab === 'orders' &&
           (loading ? (

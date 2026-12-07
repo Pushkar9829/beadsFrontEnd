@@ -460,8 +460,18 @@
 .pd-page .pd-option-pills .pill-tab { color: #7A5A1E; border-color: rgba(122, 90, 30, 0.55); background: rgba(255, 255, 255, 0.45); }
 .pd-page .pd-option-pills .pill-tab.active { color: #2A1608; border-color: #9A7432; background: rgba(176, 138, 62, 0.14); }
 
-/* "Buy it now" under the add-to-bag row (client request 2026-12-06, like gemsmantra.com): adds the piece
-   and goes straight to checkout. Dark brown so it reads as the main action on the cream page. */
+/* Buy buttons in the header's electric purple (client request 2026-12-07, reference gemsmantra.com):
+   "Add to cart" outlined, "Buy it now" filled, side by side under the quantity row. */
+.pd-page .pd-add,
+.pd-page .pd-add.is-in-bag {
+  background: #FFFFFF;
+  color: #3A0062;
+  border: 1.5px solid #3A0062;
+  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.pd-page .pd-add:hover:not(:disabled) { background: #3A0062; color: #FFFFFF; border-color: #3A0062; }
 .pd-page .pd-buynow {
   display: flex;
   width: 100%;
@@ -470,16 +480,20 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #2A1608;
+  border: 1.5px solid #3A0062;
   border-radius: 4px;
-  background: #2A1608;
-  color: #F6EEDD;
-  font-weight: 600;
+  background: linear-gradient(90deg, #3A0062 0%, #5A0F9C 100%);
+  color: #FFFFFF;
+  font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  box-shadow: 0 8px 20px rgba(58, 0, 98, 0.22);
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
 }
-.pd-page .pd-buynow:hover { background: transparent; color: #2A1608; }
+.pd-page .pd-buynow:hover { filter: brightness(1.15); box-shadow: 0 10px 24px rgba(58, 0, 98, 0.3); }
 .pd-page .pd-buynow:disabled { opacity: 0.6; cursor: wait; }
+/* Description / Key features / Key benefits sections under the buttons. */
+.pd-page .pd-about .pd-desc { margin: 10px 0 0; white-space: pre-line; }
+.pd-page .pd-list { margin-bottom: 24px; }

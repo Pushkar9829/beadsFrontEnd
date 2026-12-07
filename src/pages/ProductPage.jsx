@@ -128,6 +128,7 @@ export default function ProductPage() {
   const { rating, reviewCount } = resolveProductRating(product);
   const soldOut = product.stock <= 0;
   const benefits = (product.benefits || []).filter(Boolean);
+  const keyFeatures = (product.keyFeatures || []).filter(Boolean);
   const lowStock = !soldOut && product.stock <= (product.lowStockLimit ?? 5);
   const maxQty = Math.max(1, Math.min(10, product.stock || 1));
   const attributes = Object.entries(product.attributes || {});
@@ -222,7 +223,8 @@ export default function ProductPage() {
               )}
             </div>
 
-            {(product.description || product.shortDescription) && <p className="pd-desc">{product.description || product.shortDescription}</p>}
+            {/* One line under the price; the full description has its own section under the buttons. */}
+            {product.shortDescription && <p className="pd-desc">{product.shortDescription}</p>}
 
             {attributes.map(([key, value]) => (
               <div key={key} className="pd-option">
@@ -260,7 +262,7 @@ export default function ProductPage() {
               ) : (
                 <button type="button" className="btn-gold pd-add" disabled={soldOut} onClick={add}>
                   <ShoppingBag size={16} />
-                  <span>{soldOut ? labels.soldOutLabel || 'Sold out' : labels.addLabel || 'Add to bag'}</span>
+                  <span>{soldOut ? labels.soldOutLabel || 'Sold out' : labels.addLabel || 'Add to cart'}</span>
                 </button>
               )}
               <button
@@ -285,6 +287,34 @@ export default function ProductPage() {
             )}
             {lowStock && <p className="pd-note is-warn">Only {product.stock} left.</p>}
 
+            {/* Under the buttons, as on the client's reference (gemsmantra.com): Description, Key features, Key benefits. */}
+            {product.description && (
+              <div className="pd-list pd-about">
+                <span className="pd-list-h">{labels.descriptionLabel || 'Description'}</span>
+                <p className="pd-desc">{product.description}</p>
+              </div>
+            )}
+            {keyFeatures.length > 0 && (
+              <div className="pd-list">
+                <span className="pd-list-h">{labels.featuresLabel || 'Key features'}</span>
+                <ul>
+                  {keyFeatures.map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {benefits.length > 0 && (
+              <div className="pd-list">
+                <span className="pd-list-h">{labels.benefitsLabel || 'Key benefits'}</span>
+                <ul>
+                  {benefits.map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="pd-seal">
               <img src={emblem} alt="" className="pd-seal-img" />
               <div>
@@ -299,17 +329,6 @@ export default function ProductPage() {
                 </p>
               </div>
             </div>
-
-            {benefits.length > 0 && (
-              <div className="pd-list">
-                <span className="pd-list-h">{labels.benefitsLabel || 'Key features'}</span>
-                <ul>
-                  {benefits.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         </div>
 

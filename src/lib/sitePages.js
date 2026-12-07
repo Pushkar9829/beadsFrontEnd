@@ -47,7 +47,7 @@ const PAGES_DEFAULTS = {
   product: {
     detailsLabel: 'Details',
     foundInLabel: 'Found in',
-    addLabel: 'Add to bag',
+    addLabel: 'Add to cart',
     soldOutLabel: 'Sold out',
     missing: {
       kicker: 'Missing',

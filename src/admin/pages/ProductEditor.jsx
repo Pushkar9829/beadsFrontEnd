@@ -37,6 +37,7 @@ const EMPTY = {
   shortDescription: '',
   description: '',
   benefits: '',
+  keyFeatures: '',
   images: [],
   price: '',
   compareAtPrice: '',
@@ -65,6 +66,7 @@ function fromProduct(p) {
     shortDescription: p.shortDescription || '',
     description: p.description || '',
     benefits: (Array.isArray(p.benefits) ? p.benefits : []).join('\n'),
+    keyFeatures: (Array.isArray(p.keyFeatures) ? p.keyFeatures : []).join('\n'),
     images: Array.isArray(p.images) ? p.images.filter(Boolean) : [],
     price: p.price ?? '',
     compareAtPrice: p.compareAtPrice ?? '',
@@ -100,6 +102,11 @@ function buildPayload(values, isNew) {
         .map((b) => b.trim())
         .filter(Boolean)
         .slice(0, 8),
+      keyFeatures: String(values.keyFeatures || '')
+        .split('\n')
+        .map((b) => b.trim())
+        .filter(Boolean)
+        .slice(0, 10),
       name: values.name.trim(),
       slug: slugify(values.slug),
       sku: String(values.sku || '').trim(),
@@ -284,7 +291,10 @@ function EditorForm({ isNew, product }) {
               {({ id }) => <Textarea id={id} rows={2} maxLength={300} {...form.bind('shortDescription')} />}
             </Field>
             <Field label="Description">{({ id }) => <Textarea id={id} rows={8} {...form.bind('description')} />}</Field>
-            <Field label="Key features" hint="One per line, up to 8. Shown as “Key features” on the product page.">
+            <Field label="Key features" hint="One per line, up to 10, e.g. “Natural 8mm beads”, “Stretchable, fits all”. Shown under “Key features” on the product page.">
+              {({ id }) => <Textarea id={id} rows={4} {...form.bind('keyFeatures')} />}
+            </Field>
+            <Field label="Key benefits" hint="One per line, up to 8, e.g. “Attracts love”. Shown under “Key benefits” on the product page.">
               {({ id }) => <Textarea id={id} rows={4} {...form.bind('benefits')} />}
             </Field>
           </Card>
