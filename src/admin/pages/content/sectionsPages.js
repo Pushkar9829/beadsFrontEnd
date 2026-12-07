@@ -1,6 +1,6 @@
 // Storefront pages, studio copy and legal pages (all live under `about` / `pages.*`).
 import { STUDIO_STEPS } from '../../../lib/studioFlow';
-import { area, cta, emptyState, group, linkPair, list, listingEmpty, media, note, row, strings, text } from './schema';
+import { area, color, cta, emptyState, group, linkPair, list, listingEmpty, media, note, row, strings, text } from './schema';
 import { getPath, setPath } from '../../ui';
 
 const eyebrowTitle = () => row([text('eyebrow', 'Eyebrow'), text('title', 'Title')]);
@@ -113,7 +113,7 @@ export const PAGE_SECTIONS = [
     key: 'pageProduct',
     label: 'Product page',
     group: 'Pages',
-    hint: 'Shipping & returns text, related pieces heading, missing-piece state',
+    hint: 'Add to cart / Buy now text and colours, section headings, shipping & returns text',
     preview: '/p/this-piece-does-not-exist',
     base: 'pages.product',
     fields: [
@@ -124,6 +124,11 @@ export const PAGE_SECTIONS = [
       text('relatedTitle', '"You may also like" title', { placeholder: 'You may also like' }),
       row([text('addLabel', 'Add-to-cart button', { placeholder: 'Add to cart' }), text('soldOutLabel', 'Sold-out button', { placeholder: 'Sold out' })]),
       text('buyNowLabel', 'Buy-it-now button', { placeholder: 'Buy it now' }),
+      group('Add to cart & Buy now colours (product page and every product card)', [
+        row([color('cartColor', 'Add to cart colour'), color('buyColor', 'Buy now colour')]),
+        row([color('buyTextColor', 'Buy now text colour')]),
+        note('Leave empty for the default electric purple (#3A0062) with white Buy now text.'),
+      ]),
       row([text('descriptionLabel', 'Description heading', { placeholder: 'Description' }), text('featuresLabel', 'Key features heading', { placeholder: 'Key features' })]),
       text('benefitsLabel', 'Key benefits heading', { placeholder: 'Key benefits' }),
       emptyState('missing', 'Product not found'),

@@ -2439,7 +2439,8 @@
   margin-bottom: 6px;
 }
 .acct-order-certs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.acct-page a.acct-order-cert {
+.acct-page a.acct-order-cert,
+.acct-page .acct-order-cert.is-locked {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2457,3 +2458,5 @@
   white-space: nowrap;
 }
 .acct-page a.acct-order-cert:hover .acct-order-cert-dl { text-decoration: underline; }
+.acct-order-cert.is-locked { opacity: 0.75; cursor: default; }
+.acct-order-cert.is-locked .acct-order-cert-dl { color: #AAA3AF; }

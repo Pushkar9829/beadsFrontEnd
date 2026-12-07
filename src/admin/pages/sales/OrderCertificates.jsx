@@ -30,7 +30,7 @@ export default function OrderCertificates({ order }) {
     },
     {
       invalidate: ORDER_INVALIDATE,
-      success: 'Certificate added. The customer can now download it from their orders.',
+      success: 'Certificate added. The customer can download it once the order is delivered.',
       onSuccess: () => {
         setFile(null);
         setTitle('');
@@ -59,7 +59,7 @@ export default function OrderCertificates({ order }) {
 
   return (
     <Card>
-      <CardHeader title="Crystal certificates" description="PDF or image of the lab / authenticity certificate. The customer downloads it from their orders." />
+      <CardHeader title="Crystal certificates" description="PDF or image of the lab / authenticity certificate. Upload any time; it unlocks for the customer (My Account → Certificates) automatically when the order is Delivered." />
       {certificates.length > 0 ? (
         <ul className="mb-4 divide-y divide-white/[0.06] rounded-lg border border-white/10">
           {certificates.map((cert) => (

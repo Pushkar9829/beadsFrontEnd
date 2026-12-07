@@ -83,6 +83,34 @@ const TABS = [
   { id: 'profile', label: 'Personal Dossier', key: 'tabProfile', Icon: User },
 ];
 
+/** One certificate row. Locked (no file link from the server) until the order is delivered. */
+function CertRow({ cert, orderNumber }) {
+  const body = (
+    <>
+      <span aria-hidden>{cert.locked ? '🔒' : cert.fileType === 'image' ? '🖼' : '📄'}</span>
+      <span>
+        {cert.title}
+        {cert.itemName ? <small> · {cert.itemName}</small> : null}
+        {orderNumber ? <small> · Order {orderNumber}</small> : null}
+      </span>
+    </>
+  );
+  if (cert.locked || !cert.url) {
+    return (
+      <span className="acct-order-cert is-locked">
+        {body}
+        <span className="acct-order-cert-dl">Unlocks after delivery</span>
+      </span>
+    );
+  }
+  return (
+    <a href={mediaUrl(cert.url)} target="_blank" rel="noreferrer" download className="acct-order-cert">
+      {body}
+      <span className="acct-order-cert-dl">View / download</span>
+    </a>
+  );
+}
+
 /** All certificates from all orders, newest order first. */
 function CertificateList({ orders }) {
   const certs = orders.flatMap((o) => (o.certificates || []).map((cert) => ({ ...cert, orderNumber: o.orderNumber, placedAt: o.createdAt })));
@@ -90,7 +118,7 @@ function CertificateList({ orders }) {
     return (
       <div className="acct-panel acct-empty">
         <h3 className="acct-panel-t">No certificates yet.</h3>
-        <p className="acct-muted">When the atelier uploads the certificate for a crystal you bought, it appears here to view and download.</p>
+        <p className="acct-muted">When the atelier uploads the certificate for a crystal you bought, it appears here. You can download it once your order is delivered.</p>
       </div>
     );
   }
@@ -101,15 +129,7 @@ function CertificateList({ orders }) {
         <ul>
           {certs.map((cert) => (
             <li key={cert._id}>
-              <a href={mediaUrl(cert.url)} target="_blank" rel="noreferrer" download className="acct-order-cert">
-                <span aria-hidden>{cert.fileType === 'image' ? '🖼' : '📄'}</span>
-                <span>
-                  {cert.title}
-                  {cert.itemName ? <small> · {cert.itemName}</small> : null}
-                  <small> · Order {cert.orderNumber}</small>
-                </span>
-                <span className="acct-order-cert-dl">View / download</span>
-              </a>
+              <CertRow cert={cert} orderNumber={cert.orderNumber} />
             </li>
           ))}
         </ul>
@@ -369,14 +389,7 @@ export default function AccountPage() {
                         <ul>
                           {o.certificates.map((cert) => (
                             <li key={cert._id}>
-                              <a href={mediaUrl(cert.url)} target="_blank" rel="noreferrer" download className="acct-order-cert">
-                                <span aria-hidden>{cert.fileType === 'image' ? '🖼' : '📄'}</span>
-                                <span>
-                                  {cert.title}
-                                  {cert.itemName ? <small> · {cert.itemName}</small> : null}
-                                </span>
-                                <span className="acct-order-cert-dl">View / download</span>
-                              </a>
+                              <CertRow cert={cert} />
                             </li>
                           ))}
                         </ul>
