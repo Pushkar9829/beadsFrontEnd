@@ -1508,3 +1508,8 @@
 }
 .sb-icard-img { width: 100%; height: 100%; object-fit: cover; }
 .sb-icard-emoji { font-size: 20px; line-height: 1; }
+
+/* The saved picture carries its own wordmark; the drag hint would sit over it. */
+.sb-stage:has(.nx-stage.is-picture) .sb-stage-hint {
+  display: none;
+}

@@ -4,13 +4,19 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Billboard, ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Color, Vector3 } from 'three';
 import { beadTexture } from './beadPhoto';
+import { radialFade, stoneTexture } from './stoneTexture';
 
 const RING = 1; // strand radius in scene units
 
 // Where the camera sits for each view; the bracelet always fills most of the frame.
 const VIEWS = {
   front: { camera: [0, 2.35, 3.55], target: [0, -0.14, 0], fov: 34 },
-  wrist: { camera: [3.9, 1.35, 4.0], target: [0.15, 0.05, 0], fov: 34 },
+};
+
+// Stable pseudo-random 0..1 per bead index (same strand -> same look on every render).
+const rand = (i, salt) => {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
 };
 
 // Same colour, slightly different per bead, so the strand reads as natural stone, not plastic.
@@ -23,20 +29,18 @@ function beadColor(hex, i) {
   return c;
 }
 
-function Bead({ color, position, radius }) {
+/** A crystal without a usable photo: its colour as polished stone (veins, speckles, clear coat). */
+function Bead({ color, hex, position, radius, index }) {
+  const map = useMemo(() => stoneTexture(hex, index % 3), [hex, index]);
+  const turn = useMemo(() => [rand(index, 6) * Math.PI, rand(index, 7) * Math.PI * 2, 0], [index]);
+  const size = 0.97 + rand(index, 3) * 0.06;
   return (
-    <mesh position={position} castShadow>
-      <sphereGeometry args={[radius, 40, 40]} />
-      <meshPhysicalMaterial color={color} roughness={0.22} clearcoat={1} clearcoatRoughness={0.12} metalness={0.02} envMapIntensity={1.1} />
+    <mesh position={position} rotation={turn} scale={size} castShadow>
+      <sphereGeometry args={[radius, 48, 48]} />
+      <meshPhysicalMaterial map={map} color={color} roughness={0.16} clearcoat={1} clearcoatRoughness={0.06} metalness={0} envMapIntensity={1.25} />
     </mesh>
   );
 }
-
-// Stable pseudo-random 0..1 per bead index (same strand -> same look on every render).
-const rand = (i, salt) => {
-  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
-  return x - Math.floor(x);
-};
 
 /** The crystal's own photo, always facing the viewer (a round bead looks the same from any side). */
 function PhotoBead({ texture, position, radius, index }) {
@@ -118,8 +122,10 @@ function Strand({ beads, metalColor, charmKind, threadColor }) {
     () =>
       Array.from({ length: n }, (_, i) => {
         // start at the front so the charm hangs between the first and last bead
-        const t = Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2;
-        return [Math.cos(t) * RING, 0, Math.sin(t) * RING];
+        // Hand-strung, not machine-perfect: each bead sits a hair in or out and up or down.
+        const t = Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2 + (rand(i, 8) - 0.5) * (0.06 / n);
+        const ring = RING * (1 + (rand(i, 4) - 0.5) * 0.018);
+        return [Math.cos(t) * ring, (rand(i, 5) - 0.5) * 0.02, Math.sin(t) * ring];
       }),
     [n]
   );
@@ -135,7 +141,7 @@ function Strand({ beads, metalColor, charmKind, threadColor }) {
             photos[b.image] ? (
               <PhotoBead key={i} texture={photos[b.image]} position={slots[i]} radius={radius} index={i} />
             ) : (
-              <Bead key={i} color={beadColor(b.colorHex, i)} position={slots[i]} radius={radius} />
+              <Bead key={i} color={beadColor('#ffffff', i)} hex={b.colorHex} position={slots[i]} radius={radius} index={i} />
             )
           )
         : slots.map((p, i) => (
@@ -149,19 +155,19 @@ function Strand({ beads, metalColor, charmKind, threadColor }) {
   );
 }
 
-// A velvet display arm (as in a jewellery case) the strand sits on in the wrist view; long enough
-// that its ends stay out of frame.
-function Wrist({ beadRadius }) {
-  const r = RING - beadRadius - 0.03;
+// A soft velvet surface under the piece that fades into the frame, so the strand rests on something.
+function Surface({ y }) {
+  const fade = useMemo(() => radialFade(), []);
   return (
-    <mesh rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.82]}>
-      <cylinderGeometry args={[r, r, 14, 64]} />
-      <meshStandardMaterial color="#3a3340" roughness={0.95} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} receiveShadow>
+      <planeGeometry args={[9, 9]} />
+      <meshPhysicalMaterial color="#2c1840" roughness={1} sheen={1} sheenRoughness={0.5} sheenColor="#8a5cb8" alphaMap={fade} transparent depthWrite={false} />
     </mesh>
   );
 }
 
-function CameraRig({ view }) {
+// Puts the camera back at the front pose whenever the view changes (e.g. before taking the picture).
+function CameraRig({ view, reset }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls);
   useEffect(() => {
@@ -173,11 +179,33 @@ function CameraRig({ view }) {
       controls.target.set(...v.target);
       controls.update();
     }
-  }, [view, camera, controls]);
+  }, [view, reset, camera, controls]);
   return null;
 }
 
-// Grabs the wrist render as a still once the pose has settled, so Picture is a photo of this strand.
+// The still: the render on the studio's purple backdrop with a small wordmark, ready to save or share.
+function composePicture(source) {
+  const w = source.width;
+  const h = source.height;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  const bg = ctx.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, Math.max(w, h) * 0.75);
+  bg.addColorStop(0, '#3a1257');
+  bg.addColorStop(1, '#12031f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(source, 0, 0);
+  ctx.font = `${Math.round(h * 0.035)}px Georgia, serif`;
+  ctx.letterSpacing = `${Math.round(h * 0.01)}px`;
+  ctx.fillStyle = 'rgba(233, 205, 140, 0.85)';
+  ctx.textAlign = 'right';
+  ctx.fillText('KUBERSTONES', w - h * 0.04, h - h * 0.045);
+  return c.toDataURL('image/jpeg', 0.92);
+}
+
+// Grabs the front render as a still once the pose has settled, so Picture is a photo of this strand.
 function PictureShot({ enabled, token, onShot }) {
   const gl = useThree((s) => s.gl);
   useEffect(() => {
@@ -191,7 +219,7 @@ function PictureShot({ enabled, token, onShot }) {
         return;
       }
       try {
-        onShot(gl.domElement.toDataURL('image/jpeg', 0.92));
+        onShot(composePicture(gl.domElement));
       } catch {
         /* a tainted canvas stays on the 3D view */
       }
@@ -206,13 +234,12 @@ export default function BraceletCanvas({ beads, view, metalColor, charmKind, thr
   const n = beads.length || 18;
   const beadRadius = Math.min(0.2, Math.max(0.06, ((Math.PI * RING) / n) * 0.97));
   const picture = view === 'picture';
-  const wrist = view === 'wrist' || picture;
   const spin = useRef(null);
   const shotToken = `${beads.map((b) => b.image || b.colorHex).join(',')}|${metalColor || ''}|${charmKind || ''}`;
 
   return (
     <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} camera={{ position: VIEWS.front.camera, fov: VIEWS.front.fov }} shadows>
-      <CameraRig view={picture ? 'wrist' : view} />
+      <CameraRig view="front" reset={view} />
       <PictureShot enabled={picture} token={shotToken} onShot={onShot} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[2.5, 4, 3]} intensity={1.4} castShadow />
@@ -223,19 +250,18 @@ export default function BraceletCanvas({ beads, view, metalColor, charmKind, thr
         <Lightformer form="ring" intensity={0.8} color="#c9b8ff" position={[4, 1, -2]} scale={2} />
       </Environment>
 
-      {/* The wrist view stands the strand up around a forearm lying along X. */}
-      <group ref={spin} rotation={wrist ? [0, 0, Math.PI / 2] : [0, 0, 0]}>
+      <group ref={spin}>
         <Strand beads={beads} metalColor={metalColor} charmKind={charmKind} threadColor={threadColor} />
       </group>
-      {wrist && <Wrist beadRadius={beadRadius} />}
+      <Surface y={-beadRadius - 0.012} />
 
-      <ContactShadows position={[0, wrist ? -1.15 : -beadRadius - 0.02, 0]} opacity={0.45} scale={5} blur={2.6} far={2} />
+      <ContactShadows position={[0, -beadRadius - 0.01, 0]} opacity={0.6} scale={3.2} blur={2.2} far={1} color="#12031f" />
       <OrbitControls
         makeDefault
         enablePan={false}
         enableZoom={false}
         enableRotate={!picture}
-        autoRotate={!wrist}
+        autoRotate={!picture}
         autoRotateSpeed={0.7}
         minPolarAngle={0.35}
         maxPolarAngle={1.45}

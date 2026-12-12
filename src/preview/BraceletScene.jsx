@@ -85,11 +85,15 @@ export default function BraceletPreview({ lines, layout, finish, charm, compact 
             <BraceletCanvas beads={beads} view={view} metalColor={metal} charmKind={charmKind} onShot={setShot} />
           </Suspense>
         </WebGLGuard>
-        {view === 'picture' && shot && <img className="nx-shot" src={shot} alt="Your bracelet on the wrist" />}
+        {view === 'picture' && shot && <img className="nx-shot" src={shot} alt="Your bracelet" />}
+        {view === 'picture' && shot && (
+          <a className="nx-shot-save" href={shot} download="kuberstones-my-bracelet.jpg">
+            Save picture
+          </a>
+        )}
         <div className="nx-view-tabs" role="group" aria-label="Preview view">
           {[
             ['front', 'Front'],
-            ['wrist', 'On the wrist'],
             ['picture', 'Picture'],
           ].map(([v, label]) => (
             <button key={v} type="button" onClick={() => setView(v)} className={view === v ? 'is-on' : ''} aria-pressed={view === v}>
