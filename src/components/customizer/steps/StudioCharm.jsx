@@ -64,7 +64,7 @@ export default function StudioCharm() {
                       <Check size={12} strokeWidth={3} />
                     </span>
                   )}
-                  <span className="sb-opt-art">
+                  <span className={`sb-opt-art${c.image ? ' has-photo' : ''}`}>
                     <CharmMark charm={c} />
                   </span>
                   <span className="sb-opt-t">{c.name}</span>
@@ -104,7 +104,9 @@ export default function StudioCharm() {
                     <Check size={12} strokeWidth={3} />
                   </span>
                 )}
-                <span className="sb-opt-art">{t.key === 'steel-core' ? '◎' : '≈'}</span>
+                <span className={`sb-opt-art${t.image || t.icon ? ' has-photo' : ''}`}>
+                  {t.image || t.icon ? <img src={mediaUrl(t.image || t.icon)} alt="" /> : t.key === 'steel-core' ? '◎' : '≈'}
+                </span>
                 <span>
                   <span className="sb-opt-t">{t.label}</span>
                   {t.detail && <span className="sb-opt-p">{t.detail}</span>}

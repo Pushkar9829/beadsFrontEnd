@@ -110,6 +110,25 @@
   line-height: 1.7;
 }
 
+/* Uploaded charm photos fill the card so the customer can see the design clearly. */
+.sb-opt-art.has-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  border: 0;
+  background: #000;
+  margin-bottom: 14px;
+}
+
+/* Uploaded thread photos: a large square thumbnail beside the label. */
+.sb-opt.is-row .sb-opt-art.has-photo {
+  width: 88px;
+  height: 88px;
+  aspect-ratio: auto;
+  background: #FAF4E8;
+}
+
 /* Finish and wrist-size pills (frontend-only data) */
 .sb-chips {
   display: flex;
