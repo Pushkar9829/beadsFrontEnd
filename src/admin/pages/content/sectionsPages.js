@@ -1,6 +1,6 @@
 // Storefront pages, studio copy and legal pages (all live under `about` / `pages.*`).
 import { STUDIO_STEPS } from '../../../lib/studioFlow';
-import { area, color, cta, emptyState, group, linkPair, list, listingEmpty, media, note, row, strings, text } from './schema';
+import { area, color, cta, emptyState, group, linkPair, list, listingEmpty, media, note, number, row, select, strings, text } from './schema';
 import { getPath, setPath } from '../../ui';
 
 const eyebrowTitle = () => row([text('eyebrow', 'Eyebrow'), text('title', 'Title')]);
@@ -12,7 +12,18 @@ const authFields = [
   text('cardKicker', 'Card kicker'),
   row([text('submitLabel', 'Submit label'), text('submitBusy', 'Busy label')]),
   row([text('footer', 'Footer text'), text('footerLink', 'Footer link text')]),
-  media('image', 'Banner photo', { folder: 'banner', aspect: 'aspect-[4/5]', hint: 'The large photo beside the form (on phones it sits above the form). Portrait works best. Leave empty to use the built-in photo.' }),
+  media('image', 'Banner photo', {
+    folder: 'banner',
+    aspect: 'aspect-[4/5]',
+    hint: 'The large photo beside the form (on phones it sits above the form). A square photo without words works best; the page title sits over its lower part. Leave empty to use the built-in photo.',
+  }),
+  row([
+    select('imageFit', 'Photo fit', [
+      { value: '', label: 'Fill the panel (may crop edges)' },
+      { value: 'contain', label: 'Show the whole photo' },
+    ]),
+    number('imageDarkness', 'Photo darkness %', { min: 0, max: 90, placeholder: '25', hint: '0 = photo as uploaded, 90 = very dark. Empty = 25.' }),
+  ]),
 ];
 const bagFields = [
   eyebrowTitle(),

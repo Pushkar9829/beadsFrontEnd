@@ -5,10 +5,17 @@ import { Sparkles } from 'lucide-react';
 import { mediaUrl } from '../../../api/client';
 import authHero from '../../../assets/home/auth-hero.jpg';
 
+// Admin settings: photo darkness (0-90 %, default 25) and fit (fill or show the whole photo).
+function panelStyle(page) {
+  const dark = Number(page.imageDarkness);
+  const set = page.imageDarkness !== '' && page.imageDarkness != null && Number.isFinite(dark);
+  return { '--auth-dark': set ? Math.min(90, Math.max(0, dark)) / 100 : 0.25 };
+}
+
 export default function AuthShell({ page, image = authHero, wide = false, children }) {
   return (
     <div className="nx nx-page auth-split-layout">
-      <div className="auth-split-image-panel">
+      <div className={`auth-split-image-panel${page.imageFit === 'contain' ? ' is-contain' : ''}`} style={panelStyle(page)}>
         <img className="auth-hero-img" src={page.image ? mediaUrl(page.image) : image} alt="" />
         <div className="auth-vignette" />
         <div className="auth-split-edge-fade" />

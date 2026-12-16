@@ -37,7 +37,10 @@ export default function FamilyPage() {
   const title = meta?.name || family;
   const bannerTitle = meta?.bannerTitle?.trim() || title;
   const look = { titleSize: meta?.bannerTitleSize, align: meta?.bannerAlign, titleColor: meta?.bannerTitleColor, darkness: meta?.bannerDarkness };
-  const heroImage = meta?.image ? mediaUrl(meta.image) : HOUSE_IMAGES[family];
+  // Banner: the house's own category image (Catalog → Categories, e.g. "Crystals") wins, then the
+  // house image from Content → Houses, then the built-in photo.
+  const categoryImage = tree[0]?.slug === family ? tree[0]?.image : '';
+  const heroImage = categoryImage ? mediaUrl(categoryImage) : meta?.image ? mediaUrl(meta.image) : HOUSE_IMAGES[family];
   const children = useMemo(() => tree[0]?.children || [], [tree]);
 
   // Count products and borrow a photo for each sub-collection (categories have no image of their own).
@@ -74,7 +77,7 @@ export default function FamilyPage() {
     <div className="nx nx-page">
       <SeoHead title={pageTitle(title, brand)} description={meta?.blurb} keywords={brand.seo?.keywords} image={brand.seo?.ogImage} noIndex={brand.seo?.noIndex} />
       <PageHero
-        image={heroImage}
+        image={loading ? undefined : heroImage}
         crumbs={[{ label: 'Home', to: '/' }, { label: title }]}
         eyebrow={meta?.roman ? `House ${meta.roman}` : 'The house'}
         title={bannerTitle}

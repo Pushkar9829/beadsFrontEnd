@@ -27,13 +27,26 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: brightness(0.92) contrast(1.05);
 }
 
+/* "Show the whole photo": no cropping; the rest of the panel stays dark. */
+.nx .auth-split-image-panel.is-contain > img.auth-hero-img {
+  object-fit: contain;
+}
+
+/* Darkness is set in admin (--auth-dark, 0..0.9; default 0.25). The bottom keeps a little more shade
+   so the page title over the photo stays readable. */
 .auth-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(7, 5, 11, 0.96) 0%, rgba(7, 5, 11, 0.45) 42%, rgba(7, 5, 11, 0.15) 70%, rgba(7, 5, 11, 0.35) 100%);
+  --d: var(--auth-dark, 0.25);
+  background: linear-gradient(
+    to top,
+    rgba(7, 5, 11, min(0.92, calc(var(--d) + 0.55))) 0%,
+    rgba(7, 5, 11, calc(var(--d) * 0.9)) 38%,
+    rgba(7, 5, 11, calc(var(--d) * 0.3)) 70%,
+    rgba(7, 5, 11, calc(var(--d) * 0.6)) 100%
+  );
   pointer-events: none;
 }
 
@@ -97,6 +110,7 @@
   margin: 0 0 14px;
   line-height: 1.1;
   text-transform: uppercase;
+  text-shadow: 0 2px 18px rgba(7, 5, 11, 0.6);
 }
 
 .auth-art-body {
