@@ -18,13 +18,66 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.55;
 }
 
+/* Darkness is set per house in admin (--hero-dark, 0..0.9; default 0.3). The text side gets a bit
+   more shade so the title stays readable; the rest of the photo shows as uploaded. */
 .cat-hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #0A0810 0%, rgba(10, 8, 16, 0.85) 50%, rgba(10, 8, 16, 0.4) 100%);
+  --d: var(--hero-dark, 0.3);
+  background: linear-gradient(
+    90deg,
+    rgba(10, 8, 16, min(0.95, calc(var(--d) + 0.35))) 0%,
+    rgba(10, 8, 16, var(--d)) 55%,
+    rgba(10, 8, 16, calc(var(--d) * 0.4)) 100%
+  );
+}
+
+.cat-hero.is-right .cat-hero-shade {
+  background: linear-gradient(
+    270deg,
+    rgba(10, 8, 16, min(0.95, calc(var(--d) + 0.35))) 0%,
+    rgba(10, 8, 16, var(--d)) 55%,
+    rgba(10, 8, 16, calc(var(--d) * 0.4)) 100%
+  );
+}
+
+.cat-hero.is-center .cat-hero-shade {
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(10, 8, 16, min(0.95, calc(var(--d) + 0.25))) 0%, rgba(10, 8, 16, var(--d)) 100%);
+}
+
+/* Centre / right: the text block spans the page width (it normally shrinks to its content). */
+.cat-hero.is-center .cat-hero-in.container-custom,
+.cat-hero.is-right .cat-hero-in.container-custom {
+  width: 100%;
+}
+
+.cat-hero.is-center .cat-hero-in {
+  text-align: center;
+}
+
+.cat-hero.is-center .cat-hero-desc {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cat-hero.is-right .cat-hero-in {
+  text-align: right;
+}
+
+.cat-hero.is-right .cat-hero-desc {
+  margin-left: auto;
+}
+
+.cat-hero.is-center .cat-crumbs ol,
+.cat-hero.is-center .cat-hero-pills {
+  justify-content: center;
+}
+
+.cat-hero.is-right .cat-crumbs ol,
+.cat-hero.is-right .cat-hero-pills {
+  justify-content: flex-end;
 }
 
 .cat-hero-in.container-custom {
@@ -76,10 +129,11 @@
 
 .cat-hero-title {
   font-family: var(--font-brand);
-  font-size: clamp(40px, 6vw, 64px);
+  font-size: var(--hero-title-size, clamp(40px, 6vw, 64px));
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #EDE8E1;
+  color: var(--hero-title-color, #EDE8E1);
+  text-shadow: 0 2px 18px rgba(10, 8, 16, 0.55);
   line-height: 1.1;
   margin: 0 0 16px;
   text-transform: uppercase;
@@ -87,7 +141,8 @@
 
 .cat-hero-desc {
   font-size: 16px;
-  color: #AAA3AF;
+  color: #D6D0D9;
+  text-shadow: 0 1px 10px rgba(10, 8, 16, 0.6);
   max-width: 540px;
   line-height: 1.6;
   margin: 0 0 28px;

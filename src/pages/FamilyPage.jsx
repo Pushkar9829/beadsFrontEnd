@@ -35,6 +35,8 @@ export default function FamilyPage() {
   }, [family]);
 
   const title = meta?.name || family;
+  const bannerTitle = meta?.bannerTitle?.trim() || title;
+  const look = { titleSize: meta?.bannerTitleSize, align: meta?.bannerAlign, titleColor: meta?.bannerTitleColor, darkness: meta?.bannerDarkness };
   const heroImage = meta?.image ? mediaUrl(meta.image) : HOUSE_IMAGES[family];
   const children = useMemo(() => tree[0]?.children || [], [tree]);
 
@@ -75,10 +77,11 @@ export default function FamilyPage() {
         image={heroImage}
         crumbs={[{ label: 'Home', to: '/' }, { label: title }]}
         eyebrow={meta?.roman ? `House ${meta.roman}` : 'The house'}
-        title={title}
+        title={bannerTitle}
         body={meta?.blurb}
         meta={loading ? [] : heroMeta(products.length)}
         actions={<StudioAction site={site} />}
+        look={look}
       />
 
       {loading ? (

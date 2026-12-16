@@ -25,9 +25,23 @@ export function StudioAction({ site }) {
   );
 }
 
-export function PageHero({ image, crumbs = [], eyebrow, title, body, meta = [], actions }) {
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const TITLE_SIZES = { s: 'clamp(30px, 4vw, 44px)', m: 'clamp(36px, 5vw, 54px)', l: 'clamp(40px, 6vw, 64px)', xl: 'clamp(48px, 8vw, 88px)' };
+
+/** Banner settings from admin (house items): title size/colour, text position, photo darkness. */
+function heroStyle(look = {}) {
+  const style = {};
+  const dark = Number(look.darkness);
+  style['--hero-dark'] = Number.isFinite(dark) && look.darkness !== '' && look.darkness != null ? Math.min(90, Math.max(0, dark)) / 100 : 0.3;
+  if (TITLE_SIZES[look.titleSize]) style['--hero-title-size'] = TITLE_SIZES[look.titleSize];
+  if (HEX.test(look.titleColor || '')) style['--hero-title-color'] = look.titleColor;
+  return style;
+}
+
+export function PageHero({ image, crumbs = [], eyebrow, title, body, meta = [], actions, look }) {
+  const align = ['center', 'right'].includes(look?.align) ? look.align : 'left';
   return (
-    <section className="cat-hero">
+    <section className={`cat-hero is-${align}`} style={heroStyle(look)}>
       {image && <img src={image} alt="" className="cat-hero-img" fetchPriority="high" />}
       <div className="cat-hero-shade" />
       <div className="container-custom cat-hero-in">

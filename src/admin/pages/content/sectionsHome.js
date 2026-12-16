@@ -124,6 +124,27 @@ export const HOME_SECTIONS = [
           row([text('name', 'Name'), text('kicker', 'Kicker', { placeholder: 'Intention', hint: 'Shown after “House I ·”.' })]),
           area('blurb', 'Blurb', { rows: 2 }),
           media('image', 'House image', { folder: 'banner' }),
+          note('House page banner — the top of the Crystals / Rudraksha / Gemstones page. Uses the house image above.'),
+          row([
+            text('bannerTitle', 'Banner title', { placeholder: 'Same as Name', hint: 'Leave empty to show the house name.' }),
+            color('bannerTitleColor', 'Title colour'),
+          ]),
+          row([
+            select('bannerTitleSize', 'Title size', [
+              { value: '', label: 'Large (default)' },
+              { value: 's', label: 'Small' },
+              { value: 'm', label: 'Medium' },
+              { value: 'l', label: 'Large' },
+              { value: 'xl', label: 'Extra large' },
+            ]),
+            select('bannerAlign', 'Text position', [
+              { value: '', label: 'Left (default)' },
+              { value: 'left', label: 'Left' },
+              { value: 'center', label: 'Centre' },
+              { value: 'right', label: 'Right' },
+            ]),
+            number('bannerDarkness', 'Photo darkness %', { min: 0, max: 90, placeholder: '30', hint: '0 = photo as uploaded, 90 = very dark. Empty = 30.' }),
+          ]),
         ],
         { itemLabel: 'House', fixed: true, summary: (h) => h.name }
       ),
