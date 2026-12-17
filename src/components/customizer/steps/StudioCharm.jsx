@@ -47,7 +47,7 @@ export default function StudioCharm() {
         {!charms.length ? (
           <p className="sb-empty">{labels.charmsLoading || 'Charms are loading.'}</p>
         ) : (
-          <div className="sb-opts" role="radiogroup" aria-label="Charm">
+          <div className="sb-opts is-threads" role="radiogroup" aria-label="Charm">
             {charms.map((c) => {
               const on = String(charm?._id) === String(c._id);
               return (
@@ -57,7 +57,7 @@ export default function StudioCharm() {
                   role="radio"
                   aria-checked={on}
                   onClick={() => selectCharm(c, finish?.key ? c.finishes?.find((f) => f.key === finish.key) : undefined)}
-                  className={`sb-opt${on ? ' is-on' : ''}`}
+                  className={`sb-opt is-row${on ? ' is-on' : ''}`}
                 >
                   {on && (
                     <span className="sb-check" aria-hidden>
@@ -67,8 +67,10 @@ export default function StudioCharm() {
                   <span className={`sb-opt-art${c.image ? ' has-photo' : ''}`}>
                     <CharmMark charm={c} />
                   </span>
-                  <span className="sb-opt-t">{c.name}</span>
-                  {c.description && <span className="sb-opt-p">{c.description}</span>}
+                  <span>
+                    <span className="sb-opt-t">{c.name}</span>
+                    {c.description && <span className="sb-opt-p">{c.description}</span>}
+                  </span>
                 </button>
               );
             })}

@@ -121,11 +121,12 @@
   margin-bottom: 14px;
 }
 
-/* Uploaded thread photos: a large square thumbnail beside the label. */
+/* Charm and thread photos: a square thumbnail beside the label (one row per option). */
 .sb-opt.is-row .sb-opt-art.has-photo {
   width: 88px;
   height: 88px;
   aspect-ratio: auto;
+  margin-bottom: 0;
   background: #FAF4E8;
 }
 
