@@ -60,7 +60,7 @@ export default function StudioCharm() {
                   className={`sb-opt is-row${on ? ' is-on' : ''}`}
                 >
                   {on && (
-                    <span className="sb-check" aria-hidden>
+                    <span className="sb-check" aria-hidden style={finish?.metalColor ? { background: finish.metalColor } : undefined}>
                       <Check size={12} strokeWidth={3} />
                     </span>
                   )}

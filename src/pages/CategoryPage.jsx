@@ -17,6 +17,7 @@ export default function CategoryPage() {
   const [products, setProducts] = useState([]);
   const [siblings, setSiblings] = useState([]);
   const [houseProducts, setHouseProducts] = useState([]);
+  const [tree, setTree] = useState([]);
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
 
@@ -35,6 +36,7 @@ export default function CategoryPage() {
         Promise.all([api.get('/categories', { params: { family } }), api.get('/products', { params: { family } })])
           .then(([t, hp]) => {
             if (!alive) return;
+            setTree(t.data.tree || []);
             setSiblings((t.data.tree?.[0]?.children || []).filter((s) => s.slug !== slug));
             setHouseProducts(hp.data.products || []);
           })
@@ -51,7 +53,28 @@ export default function CategoryPage() {
   const house = houseMeta(site, familySlug);
   const houseImage = house?.image ? mediaUrl(house.image) : HOUSE_IMAGES[familySlug];
   const heroImage = category?.image ? mediaUrl(category.image) : products[0]?.images?.[0] ? mediaUrl(products[0].images[0]) : houseImage;
-  const crumbs = [{ label: 'Home', to: '/' }, house ? { label: house.name, to: `/${house.slug}` } : { label: 'Shop all', to: '/shop' }, { label: category?.name || 'Collection' }];
+  // Sections (sub-categories) of this collection, e.g. Crystal trees / Coins inside Kuberstones Mall,
+  // and the parent collection when this page is itself a section.
+  const { sections, parent } = useMemo(() => {
+    const walk = (nodes, up) => {
+      for (const n of nodes || []) {
+        if (n.slug === slug) return { sections: n.children || [], parent: up };
+        const hit = walk(n.children, n);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return walk(tree, null) || { sections: [], parent: null };
+  }, [tree, slug]);
+  const parentIsHouse = parent && parent.slug === familySlug;
+  const crumbs = [
+    { label: 'Home', to: '/' },
+    ...(house ? [{ label: house.name, to: `/${house.slug}` }] : parent ? [] : [{ label: 'Shop all', to: '/shop' }]),
+    ...(parent && !parentIsHouse ? [{ label: parent.name, to: `/c/${parent.slug}` }] : []),
+    { label: category?.name || 'Collection' },
+  ];
+  const chips = sections.map((c) => ({ value: c.slug, label: c.name, count: products.filter((p) => p.categoryId?.slug === c.slug).length }));
+  const filterBy = (p, value) => p.categoryId?.slug === value;
 
   const more = useMemo(() => {
     // Borrow a photo from the first piece in each sibling collection.
@@ -109,7 +132,7 @@ export default function CategoryPage() {
       {loading ? (
         <GridSkeleton />
       ) : (
-        <ProductListing title={page.listTitle || 'Pieces'} products={products} empty={<CatEmpty block={page.empty} />}>
+        <ProductListing title={page.listTitle || 'Pieces'} products={products} chips={chips} filterBy={filterBy} empty={<CatEmpty block={page.empty} />}>
           <CollectionTiles inline eyebrow={page.moreEyebrow || 'Inside the house'} title={`${house?.name || category?.name || 'More'} collections`} items={more} />
         </ProductListing>
       )}

@@ -475,6 +475,13 @@
   color: #C5A572;
 }
 
+/* Kuberstones Mall sections, indented under the Mall link. */
+.at-header .at-mobile-link.is-sub {
+  padding-left: 18px;
+  font-size: 11px;
+  color: rgba(244, 241, 236, 0.75);
+}
+
 .at-mobile-auth {
   margin-top: 24px;
   padding-top: 18px;

@@ -123,7 +123,7 @@ export default function Header() {
         studioModes={studioModes}
         collections={collections}
         nav={brand.nav}
-        mall={mall ? { name: mall.name, to: `/c/${mall.slug}` } : null}
+        mall={mall ? { name: mall.name, to: `/c/${mall.slug}`, children: (mall.children || []).map((c) => ({ _id: c._id, name: c.name, to: `/c/${c.slug}` })) } : null}
         notice={notice}
         labels={site.brand || {}}
         mega={mega}

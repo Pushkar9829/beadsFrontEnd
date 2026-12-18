@@ -145,10 +145,32 @@ export default function HomeHeaderBar({
           <nav className="at-nav at-nav-right" aria-label="Secondary">
             <ul className="at-nav-list">
               {mall && (
-                <li className="at-nav-item">
+                <li className={mall.children?.length ? item('mall') : 'at-nav-item'} {...(mall.children?.length ? hover('mall') : {})}>
                   <NavLink to={mall.to} className="at-nav-link">
                     <span>{menuLabel(mall.name)}</span>
                   </NavLink>
+                  {mall.children?.length > 0 && (
+                    <Dropdown
+                      open={mega === 'mall'}
+                      title={menuLabel(mall.name)}
+                      onHover={hover('mall')}
+                      all={
+                        <div className="at-dd-foot">
+                          <Link to={mall.to} className="at-dd-all" onClick={close}>
+                            All of {menuLabel(mall.name)} →
+                          </Link>
+                        </div>
+                      }
+                    >
+                      <div className="at-dd-links">
+                        {mall.children.map((c) => (
+                          <Link key={c._id} to={c.to} className="at-dd-link" onClick={close}>
+                            {c.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </Dropdown>
+                  )}
                 </li>
               )}
               <li className={item('collections')} {...hover('collections')}>
@@ -291,6 +313,13 @@ export default function HomeHeaderBar({
                 </NavLink>
               </li>
             )}
+            {mall?.children?.map((c) => (
+              <li key={c._id}>
+                <NavLink to={c.to} className="at-mobile-link is-sub">
+                  {c.name}
+                </NavLink>
+              </li>
+            ))}
             <li>
               <NavLink to="/collections" className="at-mobile-link">
                 {nav.collections}
