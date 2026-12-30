@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, Heart, Minus, Plus, ShoppingBag, Star, Zap } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Heart, Minus, Plus, ShoppingBag, Star, Zap } from 'lucide-react';
 import api, { mediaUrl } from '../api/client';
 import { useCartStore, useInBag } from '../store/cartStore';
 import { useWishlistStore } from '../store/wishlistStore';
@@ -70,6 +70,7 @@ export default function ProductPage() {
   const [product, setProduct] = useState(null);
   const [qty, setQty] = useState(1);
   const [shot, setShot] = useState(0);
+  const touchX = useRef(null);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState(false);
   const [buying, setBuying] = useState(false);
@@ -123,6 +124,21 @@ export default function ProductPage() {
   const house = houseMeta(site, product.family);
   const labels = site.pages.product || {};
   const images = product.images?.length ? product.images : [];
+  const turn = (step) => setShot((i) => (i + step + images.length) % images.length);
+  // A clear sideways swipe on the main photo turns to the next or previous one.
+  const swipe = images.length > 1 && {
+    onTouchStart: (e) => {
+      touchX.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    },
+    onTouchEnd: (e) => {
+      const from = touchX.current;
+      touchX.current = null;
+      if (!from) return;
+      const dx = e.changedTouches[0].clientX - from.x;
+      const dy = e.changedTouches[0].clientY - from.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+    },
+  };
   const was = product.originalPrice || product.compareAtPrice;
   const off = was > product.price ? Math.round((1 - product.price / was) * 100) : 0;
   const { rating, reviewCount } = resolveProductRating(product);
@@ -176,11 +192,21 @@ export default function ProductPage() {
 
         <div className="pd-grid">
           <div>
-            <div className="pd-hero">
+            <div className="pd-hero" {...swipe}>
               {images.length ? (
                 <img key={shot} src={mediaUrl(images[shot])} alt={product.name} fetchPriority="high" />
               ) : (
                 <span className="pd-hero-tone" style={{ background: product.colorHex || '#22173A' }} />
+              )}
+              {images.length > 1 && (
+                <>
+                  <button type="button" className="pd-hero-nav is-prev" aria-label="Previous image" onClick={() => turn(-1)}>
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button type="button" className="pd-hero-nav is-next" aria-label="Next image" onClick={() => turn(1)}>
+                    <ChevronRight size={20} />
+                  </button>
+                </>
               )}
             </div>
             {images.length > 1 && (

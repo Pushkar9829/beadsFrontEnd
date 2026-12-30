@@ -96,8 +96,14 @@ export function MediaInput({ id, value = '', onChange, folder = 'other', allowVi
 /** Ordered gallery of images (e.g. product images). value: string[] */
 export function GalleryInput({ id, value = [], onChange, folder = 'products', max = 12 }) {
   const [adding, setAdding] = useState(false);
+  const [drag, setDrag] = useState(null); // index being dragged
+  const [over, setOver] = useState(null); // index it would drop on
+  const endDrag = () => {
+    setDrag(null);
+    setOver(null);
+  };
   const move = (from, to) => {
-    if (to < 0 || to >= value.length) return;
+    if (from === to || to < 0 || to >= value.length) return;
     const next = [...value];
     const [item] = next.splice(from, 1);
     next.splice(to, 0, item);
@@ -107,17 +113,38 @@ export function GalleryInput({ id, value = [], onChange, folder = 'products', ma
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {value.map((url, i) => (
-          <div key={`${url}-${i}`} className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-raised">
-            <img src={mediaUrl(url)} alt="" className="h-full w-full object-cover" />
+          <div
+            key={`${url}-${i}`}
+            draggable={value.length > 1}
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = 'move';
+              e.dataTransfer.setData('text/plain', String(i));
+              setDrag(i);
+            }}
+            onDragOver={(e) => {
+              if (drag === null) return;
+              e.preventDefault();
+              if (over !== i) setOver(i);
+            }}
+            onDrop={(e) => {
+              if (drag === null) return;
+              e.preventDefault();
+              move(drag, i);
+              endDrag();
+            }}
+            onDragEnd={endDrag}
+            className={`relative aspect-square overflow-hidden rounded-xl border bg-raised ${value.length > 1 ? 'cursor-move' : ''} ${drag === i ? 'opacity-40' : ''} ${drag !== null && over === i && drag !== i ? 'border-gold' : 'border-white/10'}`}
+          >
+            <img src={mediaUrl(url)} alt="" draggable={false} className="h-full w-full object-cover" />
             {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-gold px-1.5 text-[10px] font-medium text-ink">Cover</span>}
-            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/70 p-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-              <button type="button" className="px-1.5 text-xs text-ivory disabled:opacity-30" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label="Move left">
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[#ffffffeb] p-1 text-[#2a2130]">
+              <button type="button" className="rounded px-2 py-0.5 text-base font-semibold hover:bg-[#0000001a] disabled:opacity-25" title="Move left" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label="Move left">
                 ←
               </button>
-              <button type="button" className="px-1.5 text-xs text-rose-300" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove image">
+              <button type="button" className="px-1 text-xs font-medium text-[#be123c]" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove image">
                 Remove
               </button>
-              <button type="button" className="px-1.5 text-xs text-ivory disabled:opacity-30" disabled={i === value.length - 1} onClick={() => move(i, i + 1)} aria-label="Move right">
+              <button type="button" className="rounded px-2 py-0.5 text-base font-semibold hover:bg-[#0000001a] disabled:opacity-25" title="Move right" disabled={i === value.length - 1} onClick={() => move(i, i + 1)} aria-label="Move right">
                 →
               </button>
             </div>
@@ -134,6 +161,7 @@ export function GalleryInput({ id, value = [], onChange, folder = 'products', ma
           </button>
         )}
       </div>
+      {value.length > 1 && <p className="text-xs text-lilac">Use ← → or drag a photo to change the order, then save.</p>}
       <Modal open={adding} onClose={() => setAdding(false)} title="Add image" size="sm">
         <MediaInput
           folder={folder}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, Eye, EyeOff, Package, Plus, Star, Upload } from 'lucide-react';
+import { Download, Eye, EyeOff, Package, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { apiSend, useApiList, useApiMutation } from '../lib/query';
 import { useUrlState } from '../lib/urlState';
 import { money, plural } from '../lib/format';
@@ -31,6 +31,7 @@ const BULK = {
   // featuredSort 9999 = append to the end of the Featured order (reorder there to fine-tune)
   feature: { body: { featured: true, featuredSort: 9999 }, label: 'Feature', done: 'featured' },
   unfeature: { body: { featured: false }, label: 'Unfeature', done: 'removed from featured' },
+  delete: { label: 'Delete', done: 'deleted' }, // inactive products only, see deleteSelected
 };
 
 export default function Products() {
@@ -78,7 +79,8 @@ export default function Products() {
       setProgress({ done: 0, total: ids.length });
       for (let i = 0; i < ids.length; i += 1) {
         try {
-          await apiSend('put', `/products/admin/${ids[i]}`, BULK[action].body);
+          if (action === 'delete') await apiSend('delete', `/products/admin/${ids[i]}`);
+          else await apiSend('put', `/products/admin/${ids[i]}`, BULK[action].body);
         } catch {
           failed.push(ids[i]);
         }
@@ -103,6 +105,21 @@ export default function Products() {
     const label = BULK[action].label.toLowerCase();
     if (!(await confirm({ title: `${BULK[action].label} ${plural(ids.length, 'product')}?`, message: `This will ${label} every selected product.`, confirmLabel: BULK[action].label }))) return;
     bulk.mutate({ action, ids });
+  };
+
+  // Delete is permanent, so a product has to be deactivated first.
+  const selectedRows = list.rows.filter((p) => selected.has(p._id));
+  const canDelete = selectedRows.length === selected.size && selectedRows.every((p) => p.isActive === false);
+  const deleteSelected = async () => {
+    const ids = [...selected];
+    const ok = await confirm({
+      title: ids.length === 1 ? `Delete “${selectedRows[0].name}”?` : `Delete ${plural(ids.length, 'product')}?`,
+      message: 'This permanently removes them and cannot be undone. Past orders keep their copy, but carts, wishlists and collections lose them.',
+      confirmLabel: 'Delete permanently',
+      tone: 'danger',
+      typeToConfirm: ids.length > 1 ? 'DELETE' : undefined,
+    });
+    if (ok) bulk.mutate({ action: 'delete', ids });
   };
 
   const importSheet = async (file) => {
@@ -303,6 +320,16 @@ export default function Products() {
             </Button>
             <Button size="sm" variant="ghost" disabled={bulk.isPending} onClick={() => runBulk('unfeature')}>
               Unfeature
+            </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              icon={Trash2}
+              disabled={bulk.isPending || !canDelete}
+              onClick={deleteSelected}
+              title={canDelete ? 'Permanently delete the selected products' : 'Deactivate the selected products first, then delete'}
+            >
+              Delete
             </Button>
           </>
         )}

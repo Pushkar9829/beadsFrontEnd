@@ -300,7 +300,7 @@ function EditorForm({ isNew, product }) {
           </Card>
 
           <Card className="space-y-4">
-            <FormSection title="Images" description="The first image is the cover. Use the arrows to reorder.">
+            <FormSection title="Images" description="The first image is the cover.">
               <GalleryInput value={v.images} onChange={(images) => form.set('images', images)} folder="products" />
             </FormSection>
           </Card>
